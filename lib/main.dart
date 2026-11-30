@@ -12,6 +12,8 @@ import 'ui/screens/auth/login_screen.dart';
 import 'ui/screens/home/main_navigation_screen.dart';
 import 'ui/widgets/app_loading_screen.dart';
 
+import 'ui/screens/rsvp/rsvp_confirmation_screen.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
@@ -51,7 +53,7 @@ class OvertimeApp extends StatelessWidget {
         Locale('en'),
       ],
       locale: const Locale('pt', 'BR'),
-      home: const AuthGate(),
+      home: const RsvpConfirmationScreen(),
     );
   }
 }

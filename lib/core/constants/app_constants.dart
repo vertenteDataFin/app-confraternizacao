@@ -1,6 +1,35 @@
 class AppConstants {
-  static const String appName = 'HoraExtra Fácil';
-  static const String appTagline = 'Gestão e Autorização de Horas Extras';
+  static const String appName = 'Confraternização 2026';
+  static const String appTagline = 'Confirmação de Presença Oficial';
+
+  // Informações do Evento
+  static const String eventTitle = 'Festa de Fim de Ano 2026';
+  static const String eventSubtitle = 'Celebrando Nossas Conquistas Juntos';
+  static const String eventDateText = 'Sábado, 19 de Dezembro de 2026 • 12:00';
+  static const String eventLocation = 'Clube da Associação / Sede Campestre';
+
+  // Pontos de Transporte / Ônibus da Empresa
+  static const List<String> transportPoints = [
+    'Fazenda Pedra',
+    'Fazenda Vertente',
+    'Fazenda Nova Esperança',
+    'Fazenda São Domingos',
+    'Fazenda Marques',
+    'Fazenda Utu Guaçu',
+    'Fazenda Espora de Ouro',
+    'Sede / Cidade (Praça Central)',
+    'Transporte Próprio (Carro/Moto)',
+  ];
+
+  // Opções de Restrição Alimentar
+  static const List<String> dietaryOptions = [
+    'Nenhuma',
+    'Vegetariano',
+    'Vegano',
+    'Sem Glúten (Celíaco)',
+    'Sem Lactose',
+    'Outra',
+  ];
 
   // Setores Oficiais (gerenciaFolhaPgt)
   static const List<String> departments = [
