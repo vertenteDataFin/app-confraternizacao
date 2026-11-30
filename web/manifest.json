@@ -1,0 +1,35 @@
+{
+    "name": "HoraExtra Fácil",
+    "short_name": "HoraExtra",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#486E8A",
+    "theme_color": "#486E8A",
+    "description": "HoraExtra Fácil - Gestão e Autorização de Horas Extras",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
