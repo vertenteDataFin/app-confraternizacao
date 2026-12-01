@@ -30,8 +30,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
   bool _isAttending = true;
   bool _hasCompanion = false;
   int _childrenCount = 0;
-  bool _needsTransport = false;
-  String _selectedTransport = AppConstants.transportPoints.first;
   String _selectedDietary = AppConstants.dietaryOptions.first;
 
   bool _isSaving = false;
@@ -97,8 +95,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
           _hasCompanion = existing.hasCompanion;
           _companionController.text = existing.companionName ?? '';
           _childrenCount = existing.childrenCount;
-          _needsTransport = existing.needsTransport;
-          _selectedTransport = existing.transportLocation ?? AppConstants.transportPoints.first;
           _selectedDietary = existing.dietaryRestrictions ?? AppConstants.dietaryOptions.first;
           _phoneController.text = existing.phone ?? '';
           _reasonController.text = existing.notAttendingReason ?? '';
@@ -110,8 +106,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
           _hasCompanion = false;
           _companionController.clear();
           _childrenCount = 0;
-          _needsTransport = false;
-          _selectedTransport = AppConstants.transportPoints.first;
           _selectedDietary = AppConstants.dietaryOptions.first;
           _phoneController.clear();
           _reasonController.clear();
@@ -169,8 +163,8 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
         hasCompanion: _isAttending && _hasCompanion,
         companionName: _isAttending && _hasCompanion ? _companionController.text.trim() : null,
         childrenCount: _isAttending ? _childrenCount : 0,
-        needsTransport: _isAttending && _needsTransport,
-        transportLocation: _isAttending && _needsTransport ? _selectedTransport : null,
+        needsTransport: false,
+        transportLocation: null,
         dietaryRestrictions: _isAttending ? _selectedDietary : null,
         phone: _phoneController.text.trim(),
         confirmedAt: DateTime.now(),
@@ -261,19 +255,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
                         ),
                       ],
                     ),
-                    if (rsvp.needsTransport) ...[
-                      const SizedBox(height: 6),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('Ônibus / Ponto:', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                          Text(
-                            rsvp.transportLocation ?? '',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
-                          ),
-                        ],
-                      ),
-                    ],
                     const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -325,7 +306,7 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              'Acesso restrito para conferência de métricas, listas de transporte e check-in da portaria.',
+              'Acesso restrito para conferência de confirmações, lista de presença e resumo para o buffet.',
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 14),
@@ -885,36 +866,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
                           ),
 
                           const SizedBox(height: 14),
-                          const Divider(height: 1),
-                          const SizedBox(height: 14),
-
-                          // TRANSPORTE
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Precisa de transporte da empresa?', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                            subtitle: const Text('Ônibus / Van fretada com saída de pontos específicos', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                            value: _needsTransport,
-                            activeTrackColor: AppColors.primary,
-                            onChanged: (val) => setState(() => _needsTransport = val),
-                          ),
-                          if (_needsTransport) ...[
-                            const SizedBox(height: 6),
-                            DropdownButtonFormField<String>(
-                              initialValue: _selectedTransport,
-                              decoration: const InputDecoration(
-                                labelText: 'Ponto de Embarque Desejado',
-                                prefixIcon: Icon(Icons.directions_bus_rounded, size: 20),
-                              ),
-                              items: AppConstants.transportPoints.map((point) {
-                                return DropdownMenuItem(value: point, child: Text(point, style: const TextStyle(fontSize: 13)));
-                              }).toList(),
-                              onChanged: (val) {
-                                if (val != null) setState(() => _selectedTransport = val);
-                              },
-                            ),
-                            const SizedBox(height: 14),
-                          ],
-
                           const Divider(height: 1),
                           const SizedBox(height: 14),
 

@@ -175,18 +175,9 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     final companions = confirmed.where((e) => e.rsvp!.hasCompanion).length;
     final children = confirmed.fold<int>(0, (sum, e) => sum + e.rsvp!.childrenCount);
     final totalPeople = confirmed.length + companions + children;
-    final busUsers = confirmed.where((e) => e.rsvp!.needsTransport).length;
 
     final pedraAll = entries.where((e) => e.unitGroup == 'Pedra').toList();
     final vertenteAll = entries.where((e) => e.unitGroup == 'Vertente').toList();
-
-    final Map<String, int> busByPoint = {};
-    for (final e in confirmed.where((e) => e.rsvp!.needsTransport)) {
-      final r = e.rsvp!;
-      final point = r.transportLocation ?? 'Não especificado';
-      final passengers = 1 + (r.hasCompanion ? 1 : 0) + r.childrenCount;
-      busByPoint[point] = (busByPoint[point] ?? 0) + passengers;
-    }
 
     final buffer = StringBuffer();
     buffer.writeln('====================================');
@@ -210,14 +201,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     buffer.writeln(
       '• Unidade Vertente (${vertenteAll.length}): ${vertenteAll.where((e) => e.isAttending).length} vão | ${vertenteAll.where((e) => e.isDeclined).length} não vão | ${vertenteAll.where((e) => e.isPending).length} pendentes',
     );
-    buffer.writeln('');
-    buffer.writeln('🚌 LOGÍSTICA DE TRANSPORTE:');
-    buffer.writeln(
-      '• Total de Passageiros de Ônibus: $busUsers colaboradores (${busByPoint.values.fold<int>(0, (s, c) => s + c)} pessoas com acompanhantes)',
-    );
-    busByPoint.forEach((point, count) {
-      buffer.writeln('  - $point: $count pessoas');
-    });
     buffer.writeln('');
     buffer.writeln('🥗 ALIMENTAÇÃO ESPECIAL:');
     final dietary = confirmed.where(
@@ -252,11 +235,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     final companions = confirmedEntries.where((e) => e.rsvp!.hasCompanion).length;
     final children = confirmedEntries.fold<int>(0, (sum, e) => sum + e.rsvp!.childrenCount);
     final totalHeadcount = confirmedEntries.length + companions + children;
-    final busPassTotal = confirmedEntries.where((e) => e.rsvp!.needsTransport).fold<int>(
-          0,
-          (sum, e) => sum + 1 + (e.rsvp!.hasCompanion ? 1 : 0) + e.rsvp!.childrenCount,
-        );
-    final checkedInCount = confirmedEntries.where((e) => e.rsvp!.checkedIn).length;
 
     final totalPedra = _allEntries.where((e) => e.unitGroup == 'Pedra').length;
     final totalVertente = _allEntries.where((e) => e.unitGroup == 'Vertente').length;
@@ -271,10 +249,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
       if (_selectedStatusFilter == 'Confirmados' && !e.isAttending) return false;
       if (_selectedStatusFilter == 'Não Vão' && !e.isDeclined) return false;
       if (_selectedStatusFilter == 'Não Confirmaram' && !e.isPending) return false;
-      if (_selectedStatusFilter == 'Ônibus' && (!e.isAttending || !e.rsvp!.needsTransport)) return false;
-      if (_selectedStatusFilter == 'Portaria (Check-in)' && (!e.isAttending || !e.rsvp!.checkedIn)) {
-        return false;
-      }
 
       if (normalizedQuery.isNotEmpty && !e.searchIndex.contains(normalizedQuery)) {
         return false;
@@ -348,25 +322,9 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                                 AppColors.primaryContainer.withValues(alpha: 0.65),
                                 Icons.restaurant_rounded,
                               ),
-                              _buildMetricCard(
-                                'Ônibus / Van',
-                                '$busPassTotal',
-                                'Passageiros totais',
-                                AppColors.primary,
-                                AppColors.primaryContainer,
-                                Icons.directions_bus_rounded,
-                              ),
-                              _buildMetricCard(
-                                'Check-in Portaria',
-                                '$checkedInCount / ${confirmedEntries.length}',
-                                'Presentes no local',
-                                AppColors.approved,
-                                AppColors.approvedLight,
-                                Icons.fact_check_rounded,
-                              ),
                             ];
 
-                            final crossAxisCount = isWide ? 3 : 2;
+                            final crossAxisCount = isWide ? 4 : 2;
                             final rows = <Widget>[];
                             for (var i = 0; i < cards.length; i += crossAxisCount) {
                               final rowChildren = <Widget>[];
@@ -436,8 +394,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                               ('Confirmados', 'Vão (${confirmedEntries.length})'),
                               ('Não Vão', 'Não Vão (${declinedEntries.length})'),
                               ('Não Confirmaram', 'Não Confirmaram (${pendingEntries.length})'),
-                              ('Ônibus', 'Ônibus'),
-                              ('Portaria (Check-in)', 'Portaria (Check-in)'),
                             ].map((item) {
                               final key = item.$1;
                               final label = item.$2;
@@ -745,17 +701,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                   ],
                 ),
               ),
-              if (entry.isAttending && rsvp != null) ...[
-                IconButton(
-                  icon: Icon(
-                    rsvp.checkedIn ? Icons.verified_rounded : Icons.radio_button_unchecked_rounded,
-                    color: rsvp.checkedIn ? AppColors.approved : AppColors.textTertiary,
-                    size: 26,
-                  ),
-                  tooltip: rsvp.checkedIn ? 'Check-in Realizado' : 'Marcar Entrada na Portaria',
-                  onPressed: () => _rsvpService.toggleCheckIn(rsvp.registration, !rsvp.checkedIn),
-                ),
-              ],
             ],
           ),
           if (rsvp != null) ...[
@@ -780,18 +725,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                       ),
                     ],
                   ),
-                  if (rsvp.needsTransport)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.directions_bus_rounded, size: 15, color: AppColors.primary),
-                        const SizedBox(width: 5),
-                        Text(
-                          'Ônibus: ${rsvp.transportLocation ?? "Sim"}',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
-                        ),
-                      ],
-                    ),
                   if (rsvp.dietaryRestrictions != null && rsvp.dietaryRestrictions != 'Nenhuma')
                     Row(
                       mainAxisSize: MainAxisSize.min,
