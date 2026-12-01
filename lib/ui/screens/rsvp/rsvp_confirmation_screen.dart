@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
@@ -189,7 +191,12 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao salvar confirmação: $e'),
+            content: Text(
+              e is TimeoutException
+                  ? 'Não foi possível salvar agora. Verifique a internet e tente de novo.'
+                  : 'Erro ao salvar confirmação: $e',
+            ),
+            duration: const Duration(seconds: 6),
             backgroundColor: AppColors.rejected,
           ),
         );

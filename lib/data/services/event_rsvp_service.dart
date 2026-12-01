@@ -16,7 +16,11 @@ class EventRsvpService {
   Future<void> submitRsvp(EventRsvpModel rsvp) async {
     final docId = rsvp.registration.trim();
     final docRef = _collection.doc(docId);
-    await docRef.set(rsvp.toMap(), SetOptions(merge: true));
+    // Sem resposta do servidor o Future nunca completa; o limite evita o
+    // carregamento infinito e deixa a tela avisar o colaborador.
+    await docRef
+        .set(rsvp.toMap(), SetOptions(merge: true))
+        .timeout(const Duration(seconds: 20));
   }
 
   /// Busca confirmação prévia pelo número de matrícula

@@ -50,12 +50,13 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAoYsWyQTCoqxD7wJuageqzBUfBCyGsAY0',
-    appId: '1:233652457949:web:cb74cffac24265d38ce634',
-    messagingSenderId: '233652457949',
-    projectId: 'app-hora-extra-2026',
-    authDomain: 'app-hora-extra-2026.firebaseapp.com',
-    storageBucket: 'app-hora-extra-2026.firebasestorage.app',
+    apiKey: 'AIzaSyAaq9YPH3UkBXzqx33lk0iVIDzpt8vtHqo',
+    appId: '1:699570793380:web:1ba3f0fa0243998098ef31',
+    messagingSenderId: '699570793380',
+    projectId: 'confirma-fabb7',
+    authDomain: 'confirma-fabb7.firebaseapp.com',
+    storageBucket: 'confirma-fabb7.firebasestorage.app',
+    measurementId: 'G-HM3QMKTPPN',
   );
 
   static const FirebaseOptions android = FirebaseOptions(

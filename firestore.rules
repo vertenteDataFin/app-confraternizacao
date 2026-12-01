@@ -1,8 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
+    // O app de confirmação não tem login: o formulário e o painel do RH
+    // precisam ler e gravar as respostas sem autenticação.
+    match /event_rsvps/{registration} {
       allow read, write: if true;
+    }
+
+    // Todo o resto do banco fica bloqueado.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
