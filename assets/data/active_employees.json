@@ -1,393 +1,13 @@
 {
-  "676": {
-    "registration": "676",
-    "name": "Agnaldo Antonio de Oliveira",
-    "cargo": "Operador de Maquina Pleno",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "25/04/2022",
-    "lastPeriod": "2026-08"
-  },
-  "540": {
-    "registration": "540",
-    "name": "Ailton Felix Santana",
-    "cargo": "Operador de Maquina",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "14/07/2021",
-    "lastPeriod": "2026-08"
-  },
-  "421": {
-    "registration": "421",
-    "name": "Edgar dos Anjos",
+  "1250": {
+    "registration": "1250",
+    "name": "Adailton Jose dos Santos",
     "cargo": "Motorista Pleno",
     "sector": "Máquinas & Operação",
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
-    "admissionDate": "26/04/2021",
-    "lastPeriod": "2026-08"
-  },
-  "551": {
-    "registration": "551",
-    "name": "Edivaldo Pereira",
-    "cargo": "Operador de Maquina",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "13/08/2021",
-    "lastPeriod": "2026-08"
-  },
-  "583": {
-    "registration": "583",
-    "name": "Gleison do Carmo Guimaraes",
-    "cargo": "Operador de Maquina",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "18/10/2021",
-    "lastPeriod": "2026-08"
-  },
-  "136": {
-    "registration": "136",
-    "name": "Helio Alves Ribeiro",
-    "cargo": "Ajudante Geral Sênior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "01/02/2020",
-    "lastPeriod": "2026-08"
-  },
-  "405": {
-    "registration": "405",
-    "name": "Ivan Junior Costa Menezes",
-    "cargo": "Operador de Maquina",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "15/03/2021",
-    "lastPeriod": "2026-08"
-  },
-  "151": {
-    "registration": "151",
-    "name": "Ivanda Aparecida Teles de Menez",
-    "cargo": "Cozinheira",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "01/09/2019",
-    "lastPeriod": "2023-08"
-  },
-  "398": {
-    "registration": "398",
-    "name": "Jesus Carlos Pereira",
-    "cargo": "Ajudante Geral Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "09/03/2021",
-    "lastPeriod": "2026-08"
-  },
-  "668": {
-    "registration": "668",
-    "name": "Jose Gomes da Silva",
-    "cargo": "Operador de Maquina Pleno",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "06/04/2022",
-    "lastPeriod": "2026-08"
-  },
-  "586": {
-    "registration": "586",
-    "name": "Luiz Henrique Menezes Taveira Martins",
-    "cargo": "Encarregado Agricola",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "20/10/2021",
-    "lastPeriod": "2026-08"
-  },
-  "721": {
-    "registration": "721",
-    "name": "Marcia da Silva Lopes",
-    "cargo": "Serviços Gerais Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "01/08/2022",
-    "lastPeriod": "2026-08"
-  },
-  "652": {
-    "registration": "652",
-    "name": "Marcio Ramos Martins",
-    "cargo": "Coordenador de Armazém",
-    "sector": "Armazém & Almoxarifado",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "15/03/2022",
-    "lastPeriod": "2026-08"
-  },
-  "820": {
-    "registration": "820",
-    "name": "Marineide Araujo dos Anjos",
-    "cargo": "Serviços Gerais Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "15/02/2023",
-    "lastPeriod": "2026-08"
-  },
-  "644": {
-    "registration": "644",
-    "name": "Paulo Cesar de Menezes Taveira",
-    "cargo": "Motorista Senior",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "09/02/2022",
-    "lastPeriod": "2026-08"
-  },
-  "770": {
-    "registration": "770",
-    "name": "Renildo de Souza",
-    "cargo": "Campeiro Pleno",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "11/11/2022",
-    "lastPeriod": "2026-08"
-  },
-  "160": {
-    "registration": "160",
-    "name": "Silvaney Aparecido Alves de Almeida",
-    "cargo": "Mecânico Senior",
-    "sector": "Manutenção & Oficina",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "24/08/2020",
-    "lastPeriod": "2026-08"
-  },
-  "879": {
-    "registration": "879",
-    "name": "Diogo Rocha de Souza",
-    "cargo": "Motorista Junior",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "27/07/2023",
-    "lastPeriod": "2026-08"
-  },
-  "866": {
-    "registration": "866",
-    "name": "Douglas Aparecido Rodrigues Gabilao",
-    "cargo": "Analista de Pecuária Junior",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "06/06/2023",
-    "lastPeriod": "2023-12"
-  },
-  "871": {
-    "registration": "871",
-    "name": "Guilherme Leonel Raimundo",
-    "cargo": "Campeiro",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "27/06/2023",
-    "lastPeriod": "2026-08"
-  },
-  "932": {
-    "registration": "932",
-    "name": "Jorge Luis Nogueira",
-    "cargo": "Oficial de Manutenção e",
-    "sector": "Manutenção & Oficina",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "10/11/2023",
-    "lastPeriod": "2026-08"
-  },
-  "900": {
-    "registration": "900",
-    "name": "Vagno Antonio dos Santos",
-    "cargo": "Motorista",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "18/09/2023",
-    "lastPeriod": "2026-08"
-  },
-  "957": {
-    "registration": "957",
-    "name": "Daniel Queiroz do Nascimento",
-    "cargo": "Comprador Pleno",
-    "sector": "Administrativo & Gestão",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "19/01/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1018": {
-    "registration": "1018",
-    "name": "Ismael de Oliveira Vieira",
-    "cargo": "Ajudante Geral Pleno",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "08/07/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1052": {
-    "registration": "1052",
-    "name": "Bruno de Menezes Taveira Martins",
-    "cargo": "Motorista",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "14/10/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1058": {
-    "registration": "1058",
-    "name": "Jose Adenilson Santos Nascimento",
-    "cargo": "Operador de Maquina",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "29/10/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1056": {
-    "registration": "1056",
-    "name": "Wesley Santos Ribeiro",
-    "cargo": "Assistente Administrativo",
-    "sector": "Administrativo & Gestão",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "18/10/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1062": {
-    "registration": "1062",
-    "name": "Gabriel Ferreira Mesquita",
-    "cargo": "Estagiario(a)",
-    "sector": "Administrativo & Gestão",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "05/11/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1070": {
-    "registration": "1070",
-    "name": "Lucas Jose da Silva Santos",
-    "cargo": "Lider de Armazém Junior",
-    "sector": "Armazém & Almoxarifado",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "26/11/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1136": {
-    "registration": "1136",
-    "name": "Camila Rocha Leite Cordeiro",
-    "cargo": "Serviços Gerais Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "08/07/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1081": {
-    "registration": "1081",
-    "name": "Evandro Dillenburg",
-    "cargo": "Operador de Maquina",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "21/01/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1121": {
-    "registration": "1121",
-    "name": "Flavia Viana Leso",
-    "cargo": "Supervisor de Sanidade",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "27/05/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1137": {
-    "registration": "1137",
-    "name": "Gabriela Godoi Hartmann",
-    "cargo": "Analista de Pecuária Pleno",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "08/07/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1119": {
-    "registration": "1119",
-    "name": "Reginaldo Cordeiro dos Santos",
-    "cargo": "Oficial de Manutenção de",
-    "sector": "Manutenção & Oficina",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "20/05/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1142": {
-    "registration": "1142",
-    "name": "Ronaldo do Carmo Lima",
-    "cargo": "Campeiro Pleno",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "23/07/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1152": {
-    "registration": "1152",
-    "name": "Cicero Maciel da Silva Lopes",
-    "cargo": "Operador de Máquina",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "15/08/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1156": {
-    "registration": "1156",
-    "name": "Decio Junior Santos Ribeiro",
-    "cargo": "Campeiro",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "04/09/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1161": {
-    "registration": "1161",
-    "name": "Francisco Railson de Sousa Moraes",
-    "cargo": "Ajudante Geral Pleno",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "11/09/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1168": {
-    "registration": "1168",
-    "name": "Jederson Feliciano Bezerra",
-    "cargo": "Coordenador de",
-    "sector": "Administrativo & Gestão",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "25/09/2025",
-    "lastPeriod": "2026-08"
+    "admissionDate": "21/10/2021",
+    "lastPeriod": "2026-10"
   },
   "1183": {
     "registration": "1183",
@@ -397,247 +17,37 @@
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
     "admissionDate": "12/11/2025",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
-  "1188": {
-    "registration": "1188",
-    "name": "Guibson Calacio Dias",
-    "cargo": "Campeiro",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "24/11/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1186": {
-    "registration": "1186",
-    "name": "Iara Julia de Souza Cesila",
-    "cargo": "Assistente Administrativo",
-    "sector": "Administrativo & Gestão",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "01/04/2020",
-    "lastPeriod": "2026-08"
-  },
-  "1198": {
-    "registration": "1198",
-    "name": "Marcos Antonio Acioli Aquino",
-    "cargo": "Campeiro Pleno",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "30/07/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1204": {
-    "registration": "1204",
-    "name": "Aparecido Valerio de Jesus",
-    "cargo": "Lider de Produção Pleno",
-    "sector": "Administrativo & Gestão",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "04/02/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1214": {
-    "registration": "1214",
-    "name": "Jose Guilherme Ferreira de Souza",
-    "cargo": "Líder de Sanidade",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "16/01/2023",
-    "lastPeriod": "2026-08"
-  },
-  "1210": {
-    "registration": "1210",
-    "name": "Leonam Matheus Marcal dos Santos",
-    "cargo": "Assistente Administrativo",
-    "sector": "Administrativo & Gestão",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "24/02/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1203": {
-    "registration": "1203",
-    "name": "Matheus Martins de Farias",
-    "cargo": "Ajudante Geral Pleno",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "02/02/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1217": {
-    "registration": "1217",
-    "name": "Diolino Aparecido de Faria",
-    "cargo": "Operador de Armazém",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "16/03/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1220": {
-    "registration": "1220",
-    "name": "Jeferson Artur Soares",
-    "cargo": "Motorista Pleno",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "27/03/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1230": {
-    "registration": "1230",
-    "name": "Guilherme Afonso Souza dos Santos",
-    "cargo": "Campeiro Junior",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "22/04/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1228": {
-    "registration": "1228",
-    "name": "Joao Pedro da Luz Costa",
-    "cargo": "Ajudante Geral Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "10/04/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1227": {
-    "registration": "1227",
-    "name": "Matheus Lima de Carvalho",
-    "cargo": "Campeiro Junior",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "13/04/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1237": {
-    "registration": "1237",
-    "name": "Clodualdo Barros Oliveira",
-    "cargo": "Operador de Máquinas",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "20/05/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1239": {
-    "registration": "1239",
-    "name": "Kauan Souza",
-    "cargo": "Ajudante Geral Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "25/05/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1243": {
-    "registration": "1243",
-    "name": "Joao Miguel Lucas de Souza",
+  "1285": {
+    "registration": "1285",
+    "name": "Adrian Jacob Matias Luciano",
     "cargo": "Ajudante Geral",
     "sector": "Apoio & Serviços Gerais",
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
-    "admissionDate": "01/06/2026",
-    "lastPeriod": "2026-08"
+    "admissionDate": "15/10/2026",
+    "lastPeriod": "2026-10"
   },
-  "1248": {
-    "registration": "1248",
-    "name": "Ricardo Maciel da Silva",
-    "cargo": "Operador de Maquina",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "15/06/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1250": {
-    "registration": "1250",
-    "name": "Adailton Jose dos Santos",
+  "676": {
+    "registration": "676",
+    "name": "Agnaldo Antonio de Oliveira",
     "cargo": "Operador de Maquina Pleno",
     "sector": "Máquinas & Operação",
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
-    "admissionDate": "21/10/2021",
-    "lastPeriod": "2026-08"
+    "admissionDate": "25/04/2022",
+    "lastPeriod": "2026-10"
   },
-  "1251": {
-    "registration": "1251",
-    "name": "Diogo Lopes Ramos",
-    "cargo": "Supervisor de Exploração",
-    "sector": "Agrícola & Irrigação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "15/04/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1264": {
-    "registration": "1264",
-    "name": "Elias Silva Ferreira",
+  "540": {
+    "registration": "540",
+    "name": "Ailton Felix Santana",
     "cargo": "Operador de Maquina",
     "sector": "Máquinas & Operação",
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
-    "admissionDate": "22/07/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1262": {
-    "registration": "1262",
-    "name": "Janilton Faria da Silva",
-    "cargo": "Campeiro Junior",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "02/03/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1265": {
-    "registration": "1265",
-    "name": "Juciel Lima Dourado",
-    "cargo": "Motorista",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "22/07/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1252": {
-    "registration": "1252",
-    "name": "Lucas Gabriel Medeiros Lima",
-    "cargo": "Ajudante Geral Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "15/07/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1261": {
-    "registration": "1261",
-    "name": "Maria Laura Goncalves Cardoso de Mesquita",
-    "cargo": "Especialista de Finanças e",
-    "sector": "Administrativo & Gestão",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "20/07/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1267": {
-    "registration": "1267",
-    "name": "Salustiano Rodrigues de Sousa",
-    "cargo": "Ajudante Geral Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Pedra",
-    "regional": "Regional Pedra",
-    "admissionDate": "28/07/2026",
-    "lastPeriod": "2026-08"
+    "admissionDate": "14/07/2021",
+    "lastPeriod": "2026-10"
   },
   "1269": {
     "registration": "1269",
@@ -647,27 +57,467 @@
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
     "admissionDate": "03/08/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
-  "1270": {
-    "registration": "1270",
-    "name": "Edimar Jose dos Santos",
+  "1204": {
+    "registration": "1204",
+    "name": "Aparecido Valerio de Jesus",
+    "cargo": "Lider de Produção Pleno",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "04/02/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1052": {
+    "registration": "1052",
+    "name": "Bruno de Menezes Taveira Martins",
+    "cargo": "Motorista",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "14/10/2024",
+    "lastPeriod": "2026-10"
+  },
+  "1136": {
+    "registration": "1136",
+    "name": "Camila Rocha Leite Cordeiro",
+    "cargo": "Ajudante Geral",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "08/07/2025",
+    "lastPeriod": "2026-10"
+  },
+  "1152": {
+    "registration": "1152",
+    "name": "Cicero Maciel da Silva Lopes",
+    "cargo": "Operador de Máquina",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "15/08/2025",
+    "lastPeriod": "2026-10"
+  },
+  "1237": {
+    "registration": "1237",
+    "name": "Clodualdo Barros Oliveira",
+    "cargo": "Operador de Máquinas",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "20/05/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1291": {
+    "registration": "1291",
+    "name": "Cristovao Jose dos Santos Silva",
+    "cargo": "Ajudante Geral",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "28/10/2026",
+    "lastPeriod": "2026-10"
+  },
+  "957": {
+    "registration": "957",
+    "name": "Daniel Queiroz do Nascimento",
+    "cargo": "Comprador Pleno",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "19/01/2024",
+    "lastPeriod": "2026-10"
+  },
+  "1251": {
+    "registration": "1251",
+    "name": "Diogo Lopes Ramos",
+    "cargo": "Supervisor de Exploração",
+    "sector": "Agrícola & Irrigação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "15/04/2024",
+    "lastPeriod": "2026-10"
+  },
+  "879": {
+    "registration": "879",
+    "name": "Diogo Rocha de Souza",
+    "cargo": "Motorista Junior",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "27/07/2023",
+    "lastPeriod": "2026-10"
+  },
+  "1217": {
+    "registration": "1217",
+    "name": "Diolino Aparecido de Faria",
+    "cargo": "Operador de Armazém",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "16/03/2026",
+    "lastPeriod": "2026-10"
+  },
+  "421": {
+    "registration": "421",
+    "name": "Edgar dos Anjos",
+    "cargo": "Motorista Pleno",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "26/04/2021",
+    "lastPeriod": "2026-10"
+  },
+  "1264": {
+    "registration": "1264",
+    "name": "Elias Silva Ferreira",
+    "cargo": "Operador de Maquina",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "22/07/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1284": {
+    "registration": "1284",
+    "name": "Ernesto Pereira da Silva",
+    "cargo": "Campeiro",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "14/10/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1081": {
+    "registration": "1081",
+    "name": "Evandro Dillenburg",
+    "cargo": "Operador de Maquina",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "21/01/2025",
+    "lastPeriod": "2026-10"
+  },
+  "1281": {
+    "registration": "1281",
+    "name": "Ezio Dione Castro Sodre",
+    "cargo": "Estagiario(a)",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "22/09/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1121": {
+    "registration": "1121",
+    "name": "Flavia Viana Leso",
+    "cargo": "Coordenador de Sanidade",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "27/05/2025",
+    "lastPeriod": "2026-10"
+  },
+  "1161": {
+    "registration": "1161",
+    "name": "Francisco Railson de Sousa Moraes",
+    "cargo": "Ajudante Geral Pleno",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "11/09/2025",
+    "lastPeriod": "2026-10"
+  },
+  "1062": {
+    "registration": "1062",
+    "name": "Gabriel Ferreira Mesquita",
+    "cargo": "Analista de Pecuária Junior",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "05/11/2024",
+    "lastPeriod": "2026-10"
+  },
+  "1137": {
+    "registration": "1137",
+    "name": "Gabriela Godoi Hartmann",
+    "cargo": "Analista de Pecuária Pleno",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "08/07/2025",
+    "lastPeriod": "2026-10"
+  },
+  "583": {
+    "registration": "583",
+    "name": "Gleison do Carmo Guimaraes",
+    "cargo": "Operador de Maquina",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "18/10/2021",
+    "lastPeriod": "2026-10"
+  },
+  "1188": {
+    "registration": "1188",
+    "name": "Guibson Calacio Dias",
+    "cargo": "Campeiro",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "24/11/2025",
+    "lastPeriod": "2026-10"
+  },
+  "1230": {
+    "registration": "1230",
+    "name": "Guilherme Afonso Souza dos Santos",
+    "cargo": "Campeiro Junior",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "22/04/2026",
+    "lastPeriod": "2026-10"
+  },
+  "871": {
+    "registration": "871",
+    "name": "Guilherme Leonel Raimundo",
+    "cargo": "Campeiro",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "27/06/2023",
+    "lastPeriod": "2026-10"
+  },
+  "136": {
+    "registration": "136",
+    "name": "Helio Alves Ribeiro",
+    "cargo": "Ajudante Geral Sênior",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "01/02/2020",
+    "lastPeriod": "2026-10"
+  },
+  "1186": {
+    "registration": "1186",
+    "name": "Iara Julia de Souza Cesila",
+    "cargo": "Assistente Administrativo",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "01/04/2020",
+    "lastPeriod": "2026-10"
+  },
+  "1018": {
+    "registration": "1018",
+    "name": "Ismael de Oliveira Vieira",
+    "cargo": "Ajudante Geral Pleno",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "08/07/2024",
+    "lastPeriod": "2026-10"
+  },
+  "1262": {
+    "registration": "1262",
+    "name": "Janilton Faria da Silva",
+    "cargo": "Campeiro Junior",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "02/03/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1168": {
+    "registration": "1168",
+    "name": "Jederson Feliciano Bezerra",
+    "cargo": "Coordenador de",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "25/09/2025",
+    "lastPeriod": "2026-10"
+  },
+  "1220": {
+    "registration": "1220",
+    "name": "Jeferson Artur Soares",
+    "cargo": "Motorista Pleno",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "27/03/2026",
+    "lastPeriod": "2026-10"
+  },
+  "398": {
+    "registration": "398",
+    "name": "Jesus Carlos Pereira",
     "cargo": "Ajudante Geral Junior",
     "sector": "Apoio & Serviços Gerais",
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
-    "admissionDate": "04/08/2026",
-    "lastPeriod": "2026-08"
+    "admissionDate": "09/03/2021",
+    "lastPeriod": "2026-10"
   },
-  "1272": {
-    "registration": "1272",
-    "name": "Joao Paulo Lopes",
+  "1243": {
+    "registration": "1243",
+    "name": "Joao Miguel Lucas de Souza",
+    "cargo": "Campeiro",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "01/06/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1280": {
+    "registration": "1280",
+    "name": "Joao Victor Pereira Silva",
+    "cargo": "Campeiro",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "21/09/2026",
+    "lastPeriod": "2026-10"
+  },
+  "932": {
+    "registration": "932",
+    "name": "Jorge Luis Nogueira",
+    "cargo": "Oficial de Manutenção e",
+    "sector": "Manutenção & Oficina",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "10/11/2023",
+    "lastPeriod": "2026-10"
+  },
+  "1058": {
+    "registration": "1058",
+    "name": "Jose Adenilson Santos Nascimento",
+    "cargo": "Operador de Maquina",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "29/10/2024",
+    "lastPeriod": "2026-10"
+  },
+  "668": {
+    "registration": "668",
+    "name": "Jose Gomes da Silva",
+    "cargo": "Operador de Maquina Pleno",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "06/04/2022",
+    "lastPeriod": "2026-10"
+  },
+  "1214": {
+    "registration": "1214",
+    "name": "Jose Guilherme Ferreira de Souza",
+    "cargo": "Líder de Sanidade",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "16/01/2023",
+    "lastPeriod": "2026-10"
+  },
+  "1279": {
+    "registration": "1279",
+    "name": "Juan Ventura de Souza",
+    "cargo": "Estagiario(a)",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "21/09/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1239": {
+    "registration": "1239",
+    "name": "Kauan Souza",
     "cargo": "Ajudante Geral Junior",
     "sector": "Apoio & Serviços Gerais",
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
-    "admissionDate": "06/08/2026",
-    "lastPeriod": "2026-08"
+    "admissionDate": "25/05/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1210": {
+    "registration": "1210",
+    "name": "Leonam Matheus Marcal dos Santos",
+    "cargo": "Analista de Pecuaria Junior",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "24/02/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1252": {
+    "registration": "1252",
+    "name": "Lucas Gabriel Medeiros Lima",
+    "cargo": "Ajudante Geral Junior",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "15/07/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1070": {
+    "registration": "1070",
+    "name": "Lucas Jose da Silva Santos",
+    "cargo": "Lider de Armazém Junior",
+    "sector": "Armazém & Almoxarifado",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "26/11/2024",
+    "lastPeriod": "2026-10"
+  },
+  "586": {
+    "registration": "586",
+    "name": "Luiz Henrique Menezes Taveira Martins",
+    "cargo": "Encarregado Agricola",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "20/10/2021",
+    "lastPeriod": "2026-10"
+  },
+  "721": {
+    "registration": "721",
+    "name": "Marcia da Silva Lopes",
+    "cargo": "Ajudante Geral",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "01/08/2022",
+    "lastPeriod": "2026-10"
+  },
+  "1287": {
+    "registration": "1287",
+    "name": "Marcilon Carlos Vieira da Silva",
+    "cargo": "Motorista",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "20/10/2026",
+    "lastPeriod": "2026-10"
+  },
+  "652": {
+    "registration": "652",
+    "name": "Marcio Ramos Martins",
+    "cargo": "Coordenador de Armazém",
+    "sector": "Armazém & Almoxarifado",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "15/03/2022",
+    "lastPeriod": "2026-10"
+  },
+  "1198": {
+    "registration": "1198",
+    "name": "Marcos Antonio Acioli Aquino",
+    "cargo": "Campeiro Pleno",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "30/07/2025",
+    "lastPeriod": "2026-10"
   },
   "1276": {
     "registration": "1276",
@@ -677,7 +527,47 @@
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
     "admissionDate": "24/08/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
+  },
+  "1261": {
+    "registration": "1261",
+    "name": "Maria Laura Goncalves Cardoso de Mesquita",
+    "cargo": "Especialista de Finanças e",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "20/07/2026",
+    "lastPeriod": "2026-10"
+  },
+  "820": {
+    "registration": "820",
+    "name": "Marineide Araujo dos Anjos",
+    "cargo": "Ajudante Geral",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "15/02/2023",
+    "lastPeriod": "2026-10"
+  },
+  "1227": {
+    "registration": "1227",
+    "name": "Matheus Lima de Carvalho",
+    "cargo": "Campeiro Junior",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "13/04/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1203": {
+    "registration": "1203",
+    "name": "Matheus Martins de Farias",
+    "cargo": "Ajudante Geral Pleno",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "02/02/2026",
+    "lastPeriod": "2026-10"
   },
   "1273": {
     "registration": "1273",
@@ -687,7 +577,87 @@
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
     "admissionDate": "10/08/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
+  },
+  "644": {
+    "registration": "644",
+    "name": "Paulo Cesar de Menezes Taveira",
+    "cargo": "Motorista Senior",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "09/02/2022",
+    "lastPeriod": "2026-10"
+  },
+  "1286": {
+    "registration": "1286",
+    "name": "Paulo Rodrigo de Oliveira",
+    "cargo": "Ajudante Geral",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "16/10/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1277": {
+    "registration": "1277",
+    "name": "Rafael Domingues Espindola",
+    "cargo": "Operador de Maquina",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "15/09/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1119": {
+    "registration": "1119",
+    "name": "Reginaldo Cordeiro dos Santos",
+    "cargo": "Oficial de Manutenção de",
+    "sector": "Manutenção & Oficina",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "20/05/2025",
+    "lastPeriod": "2026-10"
+  },
+  "1290": {
+    "registration": "1290",
+    "name": "Rene Alves da Silva",
+    "cargo": "Ajudante Geral",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "28/10/2026",
+    "lastPeriod": "2026-10"
+  },
+  "770": {
+    "registration": "770",
+    "name": "Renildo de Souza",
+    "cargo": "Campeiro Pleno",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "11/11/2022",
+    "lastPeriod": "2026-10"
+  },
+  "1283": {
+    "registration": "1283",
+    "name": "Richaell Carvalho Brandao",
+    "cargo": "Campeiro",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "13/10/2026",
+    "lastPeriod": "2026-10"
+  },
+  "1142": {
+    "registration": "1142",
+    "name": "Ronaldo do Carmo Lima",
+    "cargo": "Campeiro Pleno",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "23/07/2025",
+    "lastPeriod": "2026-10"
   },
   "1271": {
     "registration": "1271",
@@ -697,77 +667,37 @@
     "unit": "Fazenda Pedra",
     "regional": "Regional Pedra",
     "admissionDate": "05/08/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
-  "929": {
-    "registration": "929",
-    "name": "Joao Paulo Pereira de Andrade",
-    "cargo": "Campeiro Pleno",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda São Domingos",
-    "regional": "Regional Vertente",
-    "admissionDate": "08/11/2023",
-    "lastPeriod": "2025-08"
+  "1267": {
+    "registration": "1267",
+    "name": "Salustiano Rodrigues de Sousa",
+    "cargo": "Ajudante Geral Junior",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "28/07/2026",
+    "lastPeriod": "2026-10"
   },
-  "805": {
-    "registration": "805",
-    "name": "Ariovaldo Duarte Pereira",
-    "cargo": "Campeiro Junior",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "01/02/2023",
-    "lastPeriod": "2026-08"
-  },
-  "661": {
-    "registration": "661",
-    "name": "Jose Adailton dos Santos Oliveira",
-    "cargo": "Mecanico",
+  "160": {
+    "registration": "160",
+    "name": "Silvaney Aparecido Alves de Almeida",
+    "cargo": "Mecânico Senior",
     "sector": "Manutenção & Oficina",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "23/03/2022",
-    "lastPeriod": "2026-08"
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "24/08/2020",
+    "lastPeriod": "2026-10"
   },
-  "378": {
-    "registration": "378",
-    "name": "Josmair Justino Ricardo",
-    "cargo": "Operador de Máquina Pleno",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "01/02/2021",
-    "lastPeriod": "2026-08"
-  },
-  "835": {
-    "registration": "835",
-    "name": "Paulo Roberto Soares de Jesus",
+  "900": {
+    "registration": "900",
+    "name": "Vagno Antonio dos Santos",
     "cargo": "Motorista Pleno",
     "sector": "Máquinas & Operação",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "16/03/2023",
-    "lastPeriod": "2026-08"
-  },
-  "548": {
-    "registration": "548",
-    "name": "Pedro Escobar",
-    "cargo": "Campeiro Pleno",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "22/07/2021",
-    "lastPeriod": "2026-08"
-  },
-  "128": {
-    "registration": "128",
-    "name": "Roberto Vitor da Silva",
-    "cargo": "Operador de Máquina Pleno",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "01/12/2018",
-    "lastPeriod": "2026-08"
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "18/09/2023",
+    "lastPeriod": "2026-10"
   },
   "1051": {
     "registration": "1051",
@@ -777,127 +707,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "07/10/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1053": {
-    "registration": "1053",
-    "name": "Alessandra Lemos de Souza",
-    "cargo": "Almoxarife",
-    "sector": "Armazém & Almoxarifado",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "14/10/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1015": {
-    "registration": "1015",
-    "name": "Antonio Luis Rodrigues Neto",
-    "cargo": "Encarregado de Manejo",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "27/06/2024",
-    "lastPeriod": "2026-08"
-  },
-  "980": {
-    "registration": "980",
-    "name": "Cesar Escobar Benitez",
-    "cargo": "Operador de Máquina",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "27/02/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1057": {
-    "registration": "1057",
-    "name": "Jailson da Silva Rodrigues",
-    "cargo": "Ajudante Geral Pleno",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "25/10/2024",
-    "lastPeriod": "2026-08"
-  },
-  "1095": {
-    "registration": "1095",
-    "name": "Adriely Aparecida de Moraes Alves",
-    "cargo": "Servicos gerais",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "07/03/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1170": {
-    "registration": "1170",
-    "name": "Joao Paulo Pereira de Andrade",
-    "cargo": "Campeiro Pleno",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "08/11/2023",
-    "lastPeriod": "2026-08"
-  },
-  "1088": {
-    "registration": "1088",
-    "name": "Leandro Ferreira do Nascimento",
-    "cargo": "Motorista Junior",
-    "sector": "Máquinas & Operação",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "19/02/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1135": {
-    "registration": "1135",
-    "name": "Osmailton Rodrigues de Jesus",
-    "cargo": "Ajudante Geral Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "07/07/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1169": {
-    "registration": "1169",
-    "name": "Romario Elias Araujo de Lima",
-    "cargo": "Campeiro Senior",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "15/08/2022",
-    "lastPeriod": "2026-08"
-  },
-  "1123": {
-    "registration": "1123",
-    "name": "Rubens Alves Rodrigues",
-    "cargo": "Pedreiro Junior",
-    "sector": "Manutenção & Oficina",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "06/06/2025",
-    "lastPeriod": "2026-08"
-  },
-  "1105": {
-    "registration": "1105",
-    "name": "Julio Cesar Scuteri de Santana",
-    "cargo": "Mecanico Senior",
-    "sector": "Manutenção & Oficina",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "11/04/2025",
-    "lastPeriod": "2025-09"
-  },
-  "1193": {
-    "registration": "1193",
-    "name": "Paulo Sergio Marco do Nascimento",
-    "cargo": "Ajudante Geral Junior",
-    "sector": "Apoio & Serviços Gerais",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "10/12/2025",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1233": {
     "registration": "1233",
@@ -907,17 +717,17 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "06/05/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
-  "1247": {
-    "registration": "1247",
-    "name": "Ana Julia Lopes Gomes",
-    "cargo": "Analista de Pecuaria",
-    "sector": "Pecuária & Manejo",
+  "1095": {
+    "registration": "1095",
+    "name": "Adriely Aparecida de Moraes Alves",
+    "cargo": "Ajudante Geral",
+    "sector": "Apoio & Serviços Gerais",
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
-    "admissionDate": "09/06/2026",
-    "lastPeriod": "2026-08"
+    "admissionDate": "07/03/2025",
+    "lastPeriod": "2026-10"
   },
   "1218": {
     "registration": "1218",
@@ -927,37 +737,77 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "18/03/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1235": {
     "registration": "1235",
     "name": "Andre Lima Nascimento",
-    "cargo": "Ajudante Geral",
+    "cargo": "Ajudante Geral Junior",
     "sector": "Apoio & Serviços Gerais",
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "15/05/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
+  },
+  "1015": {
+    "registration": "1015",
+    "name": "Antonio Luis Rodrigues Neto",
+    "cargo": "Encarregado de Manejo",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "27/06/2024",
+    "lastPeriod": "2026-10"
   },
   "1242": {
     "registration": "1242",
     "name": "Antonio Uanderson da Mota dos Santos",
-    "cargo": "Ajudante Geral",
+    "cargo": "Ajudante Geral Junior",
     "sector": "Apoio & Serviços Gerais",
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "26/05/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
-  "1246": {
-    "registration": "1246",
-    "name": "Daniel da Costa Ramos",
-    "cargo": "Ajudante Geral",
-    "sector": "Apoio & Serviços Gerais",
+  "805": {
+    "registration": "805",
+    "name": "Ariovaldo Duarte Pereira",
+    "cargo": "Campeiro Junior",
+    "sector": "Pecuária & Manejo",
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
-    "admissionDate": "09/06/2026",
-    "lastPeriod": "2026-08"
+    "admissionDate": "01/02/2023",
+    "lastPeriod": "2026-10"
+  },
+  "1016": {
+    "registration": "1016",
+    "name": "Bruno Felipe dos Reis da Silva",
+    "cargo": "Operador de Maquina Pleno",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "18/03/2021",
+    "lastPeriod": "2026-10"
+  },
+  "980": {
+    "registration": "980",
+    "name": "Cesar Escobar Benitez",
+    "cargo": "Operador de Máquina",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "27/02/2024",
+    "lastPeriod": "2026-10"
+  },
+  "828": {
+    "registration": "828",
+    "name": "Deir Jose Vieira",
+    "cargo": "Supervisor de Exploração",
+    "sector": "Agrícola & Irrigação",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "06/03/2023",
+    "lastPeriod": "2026-10"
   },
   "1211": {
     "registration": "1211",
@@ -967,7 +817,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "03/03/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1240": {
     "registration": "1240",
@@ -977,7 +827,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "26/05/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1234": {
     "registration": "1234",
@@ -987,37 +837,27 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "08/05/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1266": {
-    "registration": "1266",
-    "name": "Gilberto Henrique Cardoso da Silva",
-    "cargo": "Estagiario(a)",
-    "sector": "Administrativo & Gestão",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "27/07/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1219": {
     "registration": "1219",
     "name": "Gilson Cristaldo",
-    "cargo": "Servicos gerais",
+    "cargo": "Ajudante Geral",
     "sector": "Apoio & Serviços Gerais",
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "17/03/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
-  "1254": {
-    "registration": "1254",
-    "name": "Gustavo Neres Ribeiro da Silva",
-    "cargo": "Campeiro",
-    "sector": "Pecuária & Manejo",
+  "1057": {
+    "registration": "1057",
+    "name": "Jailson da Silva Rodrigues",
+    "cargo": "Ajudante Geral Pleno",
+    "sector": "Apoio & Serviços Gerais",
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
-    "admissionDate": "20/07/2026",
-    "lastPeriod": "2026-08"
+    "admissionDate": "25/10/2024",
+    "lastPeriod": "2026-10"
   },
   "1244": {
     "registration": "1244",
@@ -1027,7 +867,37 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "03/06/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
+  },
+  "1170": {
+    "registration": "1170",
+    "name": "Joao Paulo Pereira de Andrade",
+    "cargo": "Campeiro Pleno",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "08/11/2023",
+    "lastPeriod": "2026-10"
+  },
+  "661": {
+    "registration": "661",
+    "name": "Jose Adailton dos Santos Oliveira",
+    "cargo": "Mecanico",
+    "sector": "Manutenção & Oficina",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "23/03/2022",
+    "lastPeriod": "2026-10"
+  },
+  "378": {
+    "registration": "378",
+    "name": "Josmair Justino Ricardo",
+    "cargo": "Operador de Máquina Pleno",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "01/02/2021",
+    "lastPeriod": "2026-10"
   },
   "1268": {
     "registration": "1268",
@@ -1037,7 +907,17 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "28/07/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
+  },
+  "1088": {
+    "registration": "1088",
+    "name": "Leandro Ferreira do Nascimento",
+    "cargo": "Encarregado Agricola",
+    "sector": "Agrícola & Irrigação",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "19/02/2025",
+    "lastPeriod": "2026-10"
   },
   "1257": {
     "registration": "1257",
@@ -1047,17 +927,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "20/07/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1225": {
-    "registration": "1225",
-    "name": "Leonardo David Nunes",
-    "cargo": "Campeiro Junior",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "08/04/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1255": {
     "registration": "1255",
@@ -1067,7 +937,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "27/07/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1275": {
     "registration": "1275",
@@ -1077,7 +947,17 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "24/08/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
+  },
+  "1282": {
+    "registration": "1282",
+    "name": "Lucas Gabriel de Oliveira Martins",
+    "cargo": "Ajudante Geral",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "01/10/2026",
+    "lastPeriod": "2026-10"
   },
   "1260": {
     "registration": "1260",
@@ -1087,7 +967,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "21/07/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1241": {
     "registration": "1241",
@@ -1097,17 +977,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "26/05/2026",
-    "lastPeriod": "2026-08"
-  },
-  "1206": {
-    "registration": "1206",
-    "name": "Mayson Rodrigues de Souza",
-    "cargo": "Campeiro Pleno",
-    "sector": "Pecuária & Manejo",
-    "unit": "Fazenda Vertente",
-    "regional": "Regional Vertente",
-    "admissionDate": "09/02/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1202": {
     "registration": "1202",
@@ -1117,17 +987,17 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "02/06/2025",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1212": {
     "registration": "1212",
     "name": "Nailah Grunndemann da Silva",
-    "cargo": "Analista de Pecuaria",
+    "cargo": "Encarregada de Pecuaria JR",
     "sector": "Pecuária & Manejo",
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "25/02/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1200": {
     "registration": "1200",
@@ -1137,17 +1007,57 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "26/01/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
-  "1274": {
-    "registration": "1274",
-    "name": "Pedro Henrique Coelho Lima Giovanni",
-    "cargo": "Estagiario(a)",
-    "sector": "Administrativo & Gestão",
+  "1135": {
+    "registration": "1135",
+    "name": "Osmailton Rodrigues de Jesus",
+    "cargo": "Ajudante Geral Junior",
+    "sector": "Apoio & Serviços Gerais",
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
-    "admissionDate": "10/08/2026",
-    "lastPeriod": "2026-08"
+    "admissionDate": "07/07/2025",
+    "lastPeriod": "2026-10"
+  },
+  "835": {
+    "registration": "835",
+    "name": "Paulo Roberto Soares de Jesus",
+    "cargo": "Motorista Pleno",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "16/03/2023",
+    "lastPeriod": "2026-10"
+  },
+  "1193": {
+    "registration": "1193",
+    "name": "Paulo Sergio Marco do Nascimento",
+    "cargo": "Ajudante Geral Junior",
+    "sector": "Apoio & Serviços Gerais",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "10/12/2025",
+    "lastPeriod": "2026-10"
+  },
+  "548": {
+    "registration": "548",
+    "name": "Pedro Escobar",
+    "cargo": "Campeiro Pleno",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "22/07/2021",
+    "lastPeriod": "2026-10"
+  },
+  "128": {
+    "registration": "128",
+    "name": "Roberto Vitor da Silva",
+    "cargo": "Operador de Máquina Pleno",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "01/12/2018",
+    "lastPeriod": "2026-10"
   },
   "1199": {
     "registration": "1199",
@@ -1157,7 +1067,27 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "26/01/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
+  },
+  "1169": {
+    "registration": "1169",
+    "name": "Romario Elias Araujo de Lima",
+    "cargo": "Campeiro Senior",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "15/08/2022",
+    "lastPeriod": "2026-10"
+  },
+  "1123": {
+    "registration": "1123",
+    "name": "Rubens Alves Rodrigues",
+    "cargo": "Pedreiro Junior",
+    "sector": "Manutenção & Oficina",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "06/06/2025",
+    "lastPeriod": "2026-10"
   },
   "1201": {
     "registration": "1201",
@@ -1167,7 +1097,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "11/12/2024",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1258": {
     "registration": "1258",
@@ -1177,7 +1107,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "20/07/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1259": {
     "registration": "1259",
@@ -1187,7 +1117,7 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "21/07/2026",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   },
   "1263": {
     "registration": "1263",
@@ -1197,6 +1127,6 @@
     "unit": "Fazenda Vertente",
     "regional": "Regional Vertente",
     "admissionDate": "27/10/2025",
-    "lastPeriod": "2026-08"
+    "lastPeriod": "2026-10"
   }
 }

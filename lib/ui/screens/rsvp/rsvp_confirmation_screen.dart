@@ -15,6 +15,13 @@ class RsvpConfirmationScreen extends StatefulWidget {
 }
 
 class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
+  static const double _contentMaxWidth = 680;
+  static const Color _festiveGold = Color(0xFFF2C94C);
+  static const List<String> _monthAbbreviations = [
+    'JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ',
+  ];
+  static final RegExp _eventDatePattern = RegExp(r'^(\d{2})/(\d{2})/\d{4}\s*\((.+)\)$');
+
   final _employeeService = EmployeeValidationService();
   final _rsvpService = EventRsvpService();
 
@@ -30,7 +37,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
   bool _isAttending = true;
   bool _hasCompanion = false;
   int _childrenCount = 0;
-  String _selectedDietary = AppConstants.dietaryOptions.first;
 
   bool _isSaving = false;
   EventRsvpModel? _existingRsvp;
@@ -95,7 +101,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
           _hasCompanion = existing.hasCompanion;
           _companionController.text = existing.companionName ?? '';
           _childrenCount = existing.childrenCount;
-          _selectedDietary = existing.dietaryRestrictions ?? AppConstants.dietaryOptions.first;
           _phoneController.text = existing.phone ?? '';
           _reasonController.text = existing.notAttendingReason ?? '';
         });
@@ -106,7 +111,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
           _hasCompanion = false;
           _companionController.clear();
           _childrenCount = 0;
-          _selectedDietary = AppConstants.dietaryOptions.first;
           _phoneController.clear();
           _reasonController.clear();
         });
@@ -165,7 +169,8 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
         childrenCount: _isAttending ? _childrenCount : 0,
         needsTransport: false,
         transportLocation: null,
-        dietaryRestrictions: _isAttending ? _selectedDietary : null,
+        // O formulário não pergunta mais sobre alimentação; preserva o que já estava salvo.
+        dietaryRestrictions: _isAttending ? _existingRsvp?.dietaryRestrictions : null,
         phone: _phoneController.text.trim(),
         confirmedAt: DateTime.now(),
       );
@@ -192,98 +197,130 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
     }
   }
 
+  String _partyBreakdown({required bool hasCompanion, required int childrenCount}) {
+    final parts = <String>['você'];
+    if (hasCompanion) parts.add('1 acompanhante');
+    if (childrenCount > 0) {
+      parts.add('$childrenCount ${childrenCount == 1 ? "criança" : "crianças"}');
+    }
+    return parts.join(' + ');
+  }
+
   void _showConfirmationDialog(EventRsvpModel rsvp) {
+    final accent = rsvp.isAttending ? AppColors.approved : AppColors.pending;
+    final accentLight = rsvp.isAttending ? AppColors.approvedLight : AppColors.pendingLight;
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.all(24),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: rsvp.isAttending
-                    ? AppColors.approved.withValues(alpha: 0.15)
-                    : AppColors.pending.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                rsvp.isAttending ? Icons.celebration_rounded : Icons.check_circle_rounded,
-                size: 48,
-                color: rsvp.isAttending ? AppColors.approved : AppColors.pending,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              rsvp.isAttending ? 'Presença Confirmada!' : 'Resposta Registrada',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryDark,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              rsvp.isAttending
-                  ? 'Contamos com a sua presença, ${rsvp.name}! Seu convite digital foi emitido.'
-                  : 'Obrigado por nos avisar, ${rsvp.name}. Esperamos contar com você na próxima!',
-              style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            if (rsvp.isAttending) ...[
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(color: accentLight, shape: BoxShape.circle),
+                child: Icon(
+                  rsvp.isAttending ? Icons.celebration_rounded : Icons.check_circle_rounded,
+                  size: 52,
+                  color: accent,
                 ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Total de Pessoas:', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                        Text(
-                          '${rsvp.totalPartySize} (${rsvp.hasCompanion ? "1 colab. + 1 acompanhante" : "1 colaborador"}${rsvp.childrenCount > 0 ? " + ${rsvp.childrenCount} crianças" : ""})',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Código de Convite:', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                        Text(
-                          'CONF-${rsvp.registration}',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
-                        ),
-                      ],
-                    ),
-                  ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                rsvp.isAttending ? 'Presença Confirmada!' : 'Resposta Registrada',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primaryDark,
                 ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                rsvp.isAttending
+                    ? 'Contamos com a sua presença, ${rsvp.name}! Seu convite digital foi emitido.'
+                    : 'Obrigado por nos avisar, ${rsvp.name}. Esperamos contar com você na próxima!',
+                style: const TextStyle(fontSize: 15, height: 1.4, color: AppColors.textSecondary),
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
-            ],
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              if (rsvp.isAttending) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'TOTAL DE PESSOAS',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${rsvp.totalPartySize} (${_partyBreakdown(hasCompanion: rsvp.hasCompanion, childrenCount: rsvp.childrenCount)})',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Divider(height: 1),
+                      ),
+                      const Text(
+                        'CÓDIGO DE CONVITE',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'CONF-${rsvp.registration}',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: const Text('Entendido', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 20),
+              ],
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: const Text('Entendido', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -351,602 +388,208 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat("dd/MM/yyyy 'às' HH:mm", 'pt_BR');
-
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text(AppConstants.appName),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.admin_panel_settings_outlined),
-            tooltip: 'Área da Organização / RH',
-            onPressed: _promptAdminAccess,
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          _buildHero(),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _contentMaxWidth),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildIdentificationCard(),
+                    if (_selectedEmployee != null) ...[
+                      const SizedBox(height: 16),
+                      _buildConfirmationCard(),
+                    ],
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Agropecuária Vertente',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.4,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-            children: [
-              // BANNER PRINCIPAL FESTIVO
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primaryDark, AppColors.primary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primaryDark.withValues(alpha: 0.25),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(Icons.celebration_rounded, color: Colors.white, size: 28),
-                        ),
-                        const SizedBox(width: 14),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppConstants.eventTitle,
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              Text(
-                                AppConstants.eventSubtitle,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final isWide = constraints.maxWidth >= 520;
-                        final vertenteCard = _buildFarmEventCard(
-                          farmName: 'Fazenda Vertente',
-                          dateText: AppConstants.eventVertenteDate,
-                        );
-                        final pedraCard = _buildFarmEventCard(
-                          farmName: 'Fazenda Pedra',
-                          dateText: AppConstants.eventPedraDate,
-                        );
+    );
+  }
 
-                        if (isWide) {
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(child: vertenteCard),
-                              const SizedBox(width: 10),
-                              Expanded(child: pedraCard),
-                            ],
-                          );
-                        }
+  // ---------------------------------------------------------------------------
+  // CABEÇALHO DO EVENTO
+  // ---------------------------------------------------------------------------
 
-                        return Column(
-                          children: [
-                            vertenteCard,
-                            const SizedBox(height: 10),
-                            pedraCard,
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: AppColors.pendingLight,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.pending.withValues(alpha: 0.5)),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.campaign_rounded, color: AppColors.pending, size: 20),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              AppConstants.eventDeadlineNotice,
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // PASSO 1: IDENTIFICAÇÃO RÁPIDA PELA FOLHA
-              Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: AppColors.border.withValues(alpha: 0.8)),
-                ),
-                elevation: 0,
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryContainer,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(Icons.badge_rounded, size: 18, color: AppColors.primaryDark),
-                          ),
-                          const SizedBox(width: 10),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '1. Identificação Rápida',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                                ),
-                                Text(
-                                  'Digite seu número de matrícula ou pesquise pelo seu nome:',
-                                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-
-                      if (_selectedEmployee == null) ...[
-                        TextField(
-                          controller: _searchController,
-                          onChanged: _onSearchChanged,
-                          decoration: InputDecoration(
-                            hintText: 'Ex: 676 ou Agnaldo...',
-                            prefixIcon: const Icon(Icons.search_rounded),
-                            suffixIcon: _isSearching
-                                ? const Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                                  )
-                                : (_searchController.text.isNotEmpty
-                                    ? IconButton(
-                                        icon: const Icon(Icons.clear_rounded, size: 18),
-                                        onPressed: () {
-                                          _searchController.clear();
-                                          setState(() => _suggestions = []);
-                                        },
-                                      )
-                                    : null),
-                          ),
-                        ),
-
-                        // Lista de sugestões em tempo real
-                        if (_suggestions.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: _suggestions.length,
-                              separatorBuilder: (_, _) => const Divider(height: 1),
-                              itemBuilder: (context, idx) {
-                                final emp = _suggestions[idx];
-                                return ListTile(
-                                  dense: true,
-                                  leading: CircleAvatar(
-                                    radius: 16,
-                                    backgroundColor: AppColors.primaryContainer,
-                                    child: Text(
-                                      emp['name'] != null && (emp['name'] as String).isNotEmpty
-                                          ? (emp['name'] as String)[0].toUpperCase()
-                                          : 'C',
-                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
-                                    ),
-                                  ),
-                                  title: Text(
-                                    emp['name'] ?? '',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                  ),
-                                  subtitle: Text(
-                                    'Mat: ${emp['registration']} • ${emp['cargo']} • ${emp['unit']}',
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                  trailing: const Icon(Icons.check_circle_outline_rounded, size: 18, color: AppColors.primary),
-                                  onTap: () => _selectEmployee(emp),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ] else ...[
-                        // Card do colaborador selecionado e validado
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: AppColors.approved.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.approved.withValues(alpha: 0.4)),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 22,
-                                    backgroundColor: AppColors.approved,
-                                    child: const Icon(Icons.check_rounded, color: Colors.white, size: 22),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          _selectedEmployee!['name'] ?? '',
-                                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                                        ),
-                                        Text(
-                                          'Matrícula: ${_selectedEmployee!['registration']} • ${_selectedEmployee!['cargo']}',
-                                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                                        ),
-                                        Text(
-                                          '${_selectedEmployee!['unit']}',
-                                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.change_circle_outlined, color: AppColors.textSecondary),
-                                    tooltip: 'Trocar Colaborador',
-                                    onPressed: _clearSelectedEmployee,
-                                  ),
-                                ],
-                              ),
-                              if (_existingRsvp != null) ...[
-                                const SizedBox(height: 10),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.pending.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.info_outline_rounded, size: 14, color: AppColors.pending),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          'Você já respondeu em ${dateFormat.format(_existingRsvp!.confirmedAt)}. Altere abaixo se desejar.',
-                                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.pending),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // PASSO 2: CONFIRMAÇÃO DE PRESENÇA (Apenas se colaborador estiver selecionado)
-              if (_selectedEmployee != null) ...[
-                Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: AppColors.border.withValues(alpha: 0.8)),
-                  ),
-                  elevation: 0,
+  Widget _buildHero() {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [AppColors.primaryDark, AppColors.primary],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(top: -70, right: -50, child: _buildHeroCircle(200, 0.07)),
+            Positioned(bottom: -60, left: -40, child: _buildHeroCircle(160, 0.05)),
+            SafeArea(
+              bottom: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _contentMaxWidth),
                   child: Padding(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 22),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryContainer,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(Icons.how_to_reg_rounded, size: 18, color: AppColors.primaryDark),
-                            ),
-                            const SizedBox(width: 10),
+                            const Icon(Icons.celebration_rounded, color: _festiveGold, size: 20),
+                            const SizedBox(width: 8),
                             const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '2. Sua Confirmação',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                                  ),
-                                  Text(
-                                    'Você participará da festa de confraternização?',
-                                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Botões Sim / Não Grandes e Visuais
-                        Row(
-                          children: [
-                            Expanded(
-                              child: InkWell(
-                                onTap: () => setState(() => _isAttending = true),
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: _isAttending
-                                        ? AppColors.approved.withValues(alpha: 0.15)
-                                        : AppColors.surfaceVariant.withValues(alpha: 0.5),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: _isAttending ? AppColors.approved : AppColors.border,
-                                      width: _isAttending ? 2 : 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        _isAttending ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                                        color: _isAttending ? AppColors.approved : AppColors.textSecondary,
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        'SIM, EU VOU! 🎉',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 13,
-                                          color: _isAttending ? AppColors.approved : AppColors.textPrimary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                              child: Text(
+                                'AGROPECUÁRIA VERTENTE',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.4,
+                                  color: Colors.white70,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: InkWell(
-                                onTap: () => setState(() => _isAttending = false),
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    color: !_isAttending
-                                        ? AppColors.rejected.withValues(alpha: 0.15)
-                                        : AppColors.surfaceVariant.withValues(alpha: 0.5),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: !_isAttending ? AppColors.rejected : AppColors.border,
-                                      width: !_isAttending ? 2 : 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        !_isAttending ? Icons.cancel_rounded : Icons.radio_button_unchecked_rounded,
-                                        color: !_isAttending ? AppColors.rejected : AppColors.textSecondary,
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        'NÃO VOU PODER 😔',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 12,
-                                          color: !_isAttending ? AppColors.rejected : AppColors.textPrimary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                            IconButton(
+                              icon: const Icon(Icons.admin_panel_settings_outlined),
+                              color: Colors.white70,
+                              tooltip: 'Área da Organização / RH',
+                              onPressed: _promptAdminAccess,
                             ),
                           ],
                         ),
-
-                        // SE CONFIRMOU QUE VAI: OPÇÕES DE ACOMPANHANTE, TRANSPORTE E ALIMENTAÇÃO
-                        if (_isAttending) ...[
-                          const SizedBox(height: 20),
-                          const Divider(height: 1),
-                          const SizedBox(height: 16),
-
-                          // ACOMPANHANTE
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Levará acompanhante (cônjuge/parceiro)?', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                            subtitle: const Text('Permitido 1 acompanhante por colaborador', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                            value: _hasCompanion,
-                            activeTrackColor: AppColors.primary,
-                            onChanged: (val) => setState(() => _hasCompanion = val),
+                        const SizedBox(height: 10),
+                        const Text(
+                          AppConstants.eventTitle,
+                          style: TextStyle(
+                            fontSize: 28,
+                            height: 1.15,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
                           ),
-                          if (_hasCompanion) ...[
-                            const SizedBox(height: 6),
-                            TextField(
-                              controller: _companionController,
-                              decoration: const InputDecoration(
-                                labelText: 'Nome Completo do Acompanhante',
-                                hintText: 'Digite o nome do seu acompanhante',
-                                prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          AppConstants.eventSubtitle,
+                          style: TextStyle(fontSize: 15, color: Colors.white70),
+                        ),
+                        const SizedBox(height: 20),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final vertenteCard = _buildFarmEventCard(
+                              farmName: 'Fazenda Vertente',
+                              dateText: AppConstants.eventVertenteDate,
+                            );
+                            final pedraCard = _buildFarmEventCard(
+                              farmName: 'Fazenda Pedra',
+                              dateText: AppConstants.eventPedraDate,
+                            );
 
-                          // FILHOS / CRIANÇAS
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            if (constraints.maxWidth >= 520) {
+                              return Row(
+                                children: [
+                                  Expanded(child: vertenteCard),
+                                  const SizedBox(width: 12),
+                                  Expanded(child: pedraCard),
+                                ],
+                              );
+                            }
+
+                            return Column(
+                              children: [
+                                vertenteCard,
+                                const SizedBox(height: 10),
+                                pedraCard,
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                          ),
+                          child: Column(
                             children: [
-                              const Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Crianças / Dependentes', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                                  Text('Crianças de até 12 anos', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.remove_circle_outline_rounded),
-                                    onPressed: _childrenCount > 0 ? () => setState(() => _childrenCount--) : null,
-                                  ),
-                                  Text(
-                                    '$_childrenCount',
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.add_circle_outline_rounded),
-                                    onPressed: _childrenCount < 6 ? () => setState(() => _childrenCount++) : null,
-                                  ),
-                                ],
-                              ),
+                              _buildEventInfoRow(Icons.schedule_rounded, AppConstants.eventSchedule),
+                              const SizedBox(height: 8),
+                              _buildEventInfoRow(Icons.restaurant_rounded, AppConstants.eventBuffetNote),
+                              const SizedBox(height: 8),
+                              _buildEventInfoRow(Icons.family_restroom_rounded, AppConstants.eventGuestsNote),
                             ],
                           ),
-
-                          const SizedBox(height: 14),
-                          const Divider(height: 1),
-                          const SizedBox(height: 14),
-
-                          // RESTRIÇÕES ALIMENTARES
-                          const Text('Restrição Alimentar ou Preferência:', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
-                            initialValue: _selectedDietary,
-                            decoration: const InputDecoration(
-                              labelText: 'Opção de Alimentação',
-                              prefixIcon: Icon(Icons.restaurant_rounded, size: 20),
-                            ),
-                            items: AppConstants.dietaryOptions.map((opt) {
-                              return DropdownMenuItem(value: opt, child: Text(opt, style: const TextStyle(fontSize: 13)));
-                            }).toList(),
-                            onChanged: (val) {
-                              if (val != null) setState(() => _selectedDietary = val);
-                            },
-                          ),
-
-                          const SizedBox(height: 14),
-
-                          // WHATSAPP / TELEFONE
-                          TextField(
-                            controller: _phoneController,
-                            keyboardType: TextInputType.phone,
-                            decoration: const InputDecoration(
-                              labelText: 'Telefone / WhatsApp para avisos (opcional)',
-                              hintText: 'Ex: (16) 99999-9999',
-                              prefixIcon: Icon(Icons.phone_outlined, size: 20),
-                            ),
-                          ),
-                        ] else ...[
-                          // SE NÃO VAI
-                          const SizedBox(height: 16),
-                          TextField(
-                            controller: _reasonController,
-                            maxLines: 2,
-                            decoration: const InputDecoration(
-                              labelText: 'Motivo (opcional)',
-                              hintText: 'Ex: Compromisso familiar, viagem, escala...',
-                            ),
-                          ),
-                        ],
-
-                        const SizedBox(height: 24),
-
-                        // BOTÃO SALVAR CONFIRMAÇÃO
-                        SizedBox(
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
                           width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: _isSaving ? null : _submitRsvp,
-                            icon: _isSaving
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                                  )
-                                : const Icon(Icons.send_rounded, size: 20),
-                            label: Text(
-                              _isSaving
-                                  ? 'Salvando...'
-                                  : (_existingRsvp != null ? 'Atualizar Confirmação' : 'Confirmar Presença no Evento'),
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _isAttending ? AppColors.approved : AppColors.primary,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.pendingLight,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(Icons.campaign_rounded, color: AppColors.pending, size: 22),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  AppConstants.eventDeadlineNotice,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 14,
+                                    height: 1.3,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildHeroCircle(double size, double alpha) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: alpha),
+        shape: BoxShape.circle,
       ),
     );
   }
@@ -955,40 +598,83 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
     required String farmName,
     required String dateText,
   }) {
+    // dateText segue o formato "19/12/2026 (Sábado)"; se mudar, mostra o texto inteiro.
+    final match = _eventDatePattern.firstMatch(dateText.trim());
+    final monthIndex = match != null ? (int.tryParse(match.group(2)!) ?? 0) - 1 : -1;
+    final hasParsedDate = match != null && monthIndex >= 0 && monthIndex < 12;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              const Icon(Icons.location_on_rounded, color: Colors.white, size: 16),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Confraternização $farmName',
+          Container(
+            width: 58,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: hasParsedDate
+                ? Column(
+                    children: [
+                      Text(
+                        match.group(1)!,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          height: 1.1,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                      Text(
+                        _monthAbbreviations[monthIndex],
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  )
+                : const Icon(Icons.event_rounded, color: AppColors.primaryDark, size: 28),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  farmName,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  hasParsedDate ? match.group(3)! : dateText,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          _buildEventInfoRow(Icons.event_rounded, 'Data: $dateText'),
-          const SizedBox(height: 4),
-          _buildEventInfoRow(Icons.family_restroom_rounded, AppConstants.eventGuestsNote),
-          const SizedBox(height: 4),
-          _buildEventInfoRow(Icons.schedule_rounded, AppConstants.eventSchedule),
-          const SizedBox(height: 4),
-          _buildEventInfoRow(Icons.restaurant_rounded, AppConstants.eventBuffetNote),
         ],
       ),
     );
@@ -1000,21 +686,603 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 1),
-          child: Icon(icon, color: Colors.white70, size: 14),
+          child: Icon(icon, color: _festiveGold, size: 18),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 12,
+              fontSize: 14,
               fontWeight: FontWeight.w500,
               height: 1.3,
             ),
           ),
         ),
       ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // BLOCOS REUTILIZÁVEIS
+  // ---------------------------------------------------------------------------
+
+  Widget _buildSectionCard({required Widget child}) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildStepHeader({
+    required String number,
+    required String title,
+    required String subtitle,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+          child: Text(
+            number,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(fontSize: 14, height: 1.3, color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOptionBox({required Widget child}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+      ),
+      child: child,
+    );
+  }
+
+  String _initialOf(dynamic name) {
+    final text = name?.toString().trim() ?? '';
+    return text.isNotEmpty ? text[0].toUpperCase() : 'C';
+  }
+
+  // ---------------------------------------------------------------------------
+  // PASSO 1: IDENTIFICAÇÃO
+  // ---------------------------------------------------------------------------
+
+  Widget _buildIdentificationCard() {
+    return _buildSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildStepHeader(
+            number: '1',
+            title: 'Quem é você?',
+            subtitle: 'Digite seu número de matrícula ou pesquise pelo seu nome.',
+          ),
+          const SizedBox(height: 16),
+          if (_selectedEmployee == null) ...[
+            TextField(
+              controller: _searchController,
+              onChanged: _onSearchChanged,
+              style: const TextStyle(fontSize: 16),
+              decoration: InputDecoration(
+                hintText: 'Ex: 676 ou Agnaldo...',
+                hintStyle: const TextStyle(fontSize: 16, color: AppColors.textTertiary),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _isSearching
+                    ? const Padding(
+                        padding: EdgeInsets.all(14),
+                        child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                      )
+                    : (_searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 20),
+                            tooltip: 'Limpar',
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _suggestions = []);
+                            },
+                          )
+                        : null),
+              ),
+            ),
+
+            // Lista de sugestões em tempo real
+            if (_suggestions.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _suggestions.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, idx) {
+                      final emp = _suggestions[idx];
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                        leading: CircleAvatar(
+                          radius: 20,
+                          backgroundColor: AppColors.primaryContainer,
+                          child: Text(
+                            _initialOf(emp['name']),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primaryDark,
+                            ),
+                          ),
+                        ),
+                        title: Text(
+                          emp['name']?.toString() ?? '',
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                        ),
+                        subtitle: Text(
+                          'Mat: ${emp['registration']} • ${emp['cargo']} • ${emp['unit']}',
+                          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+                        onTap: () => _selectEmployee(emp),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ] else
+            _buildSelectedEmployee(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSelectedEmployee() {
+    final dateFormat = DateFormat("dd/MM/yyyy 'às' HH:mm", 'pt_BR');
+    final emp = _selectedEmployee!;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.approvedLight.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.approved.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.approved,
+                child: Icon(Icons.check_rounded, color: Colors.white, size: 26),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      emp['name']?.toString() ?? '',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Matrícula ${emp['registration']} • ${emp['cargo']}',
+                      style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
+                    ),
+                    Text(
+                      '${emp['unit']}',
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _clearSelectedEmployee,
+              icon: const Icon(Icons.swap_horiz_rounded, size: 20),
+              label: const Text('Não sou eu, trocar'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primaryDark,
+                textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          if (_existingRsvp != null) ...[
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.pendingLight,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.pending),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Você já respondeu em ${dateFormat.format(_existingRsvp!.confirmedAt)}. Altere abaixo se desejar.',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // PASSO 2: CONFIRMAÇÃO
+  // ---------------------------------------------------------------------------
+
+  Widget _buildConfirmationCard() {
+    final partySize = 1 + (_hasCompanion ? 1 : 0) + _childrenCount;
+
+    return _buildSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildStepHeader(
+            number: '2',
+            title: 'Você vai à festa?',
+            subtitle: 'Escolha uma opção para confirmar sua resposta.',
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildChoiceTile(
+                  selected: _isAttending,
+                  color: AppColors.approved,
+                  lightColor: AppColors.approvedLight,
+                  icon: Icons.celebration_rounded,
+                  label: 'Sim, eu vou!',
+                  onTap: () => setState(() => _isAttending = true),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildChoiceTile(
+                  selected: !_isAttending,
+                  color: AppColors.rejected,
+                  lightColor: AppColors.rejectedLight,
+                  icon: Icons.event_busy_rounded,
+                  label: 'Não vou poder',
+                  onTap: () => setState(() => _isAttending = false),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: _isAttending ? _buildAttendingDetails(partySize) : _buildNotAttendingDetails(),
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: ElevatedButton.icon(
+              onPressed: _isSaving ? null : _submitRsvp,
+              icon: _isSaving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                    )
+                  : const Icon(Icons.send_rounded, size: 20),
+              label: Text(
+                _isSaving
+                    ? 'Salvando...'
+                    : (_existingRsvp != null
+                        ? 'Atualizar Confirmação'
+                        : (_isAttending ? 'Confirmar Presença' : 'Enviar Resposta')),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _isAttending ? AppColors.approved : AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChoiceTile({
+    required bool selected,
+    required Color color,
+    required Color lightColor,
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+          decoration: BoxDecoration(
+            color: selected ? lightColor : AppColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: selected ? color : AppColors.border, width: 2),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 34, color: selected ? color : AppColors.textTertiary),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: selected ? color : AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Icon(
+                selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                size: 20,
+                color: selected ? color : AppColors.border,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAttendingDetails(int partySize) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // ACOMPANHANTE
+        _buildOptionBox(
+          child: Column(
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'Vou levar acompanhante',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                ),
+                subtitle: const Text(
+                  'Cônjuge ou parceiro(a) • 1 por colaborador',
+                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                ),
+                value: _hasCompanion,
+                activeTrackColor: AppColors.primary,
+                onChanged: (val) => setState(() => _hasCompanion = val),
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                alignment: Alignment.topCenter,
+                child: _hasCompanion
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 6, bottom: 6),
+                        child: TextField(
+                          controller: _companionController,
+                          textCapitalization: TextCapitalization.words,
+                          style: const TextStyle(fontSize: 16),
+                          decoration: const InputDecoration(
+                            labelText: 'Nome completo do acompanhante',
+                            prefixIcon: Icon(Icons.person_outline_rounded, size: 22),
+                          ),
+                        ),
+                      )
+                    : const SizedBox(width: double.infinity),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // FILHOS / CRIANÇAS
+        _buildOptionBox(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Crianças / Dependentes',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Crianças de até 12 anos',
+                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _buildStepperButton(
+                  icon: Icons.remove_rounded,
+                  tooltip: 'Diminuir',
+                  onPressed: _childrenCount > 0 ? () => setState(() => _childrenCount--) : null,
+                ),
+                SizedBox(
+                  width: 40,
+                  child: Text(
+                    '$_childrenCount',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                  ),
+                ),
+                _buildStepperButton(
+                  icon: Icons.add_rounded,
+                  tooltip: 'Aumentar',
+                  onPressed: _childrenCount < 6 ? () => setState(() => _childrenCount++) : null,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // WHATSAPP / TELEFONE
+        TextField(
+          controller: _phoneController,
+          keyboardType: TextInputType.phone,
+          style: const TextStyle(fontSize: 16),
+          decoration: const InputDecoration(
+            labelText: 'Telefone / WhatsApp para avisos (opcional)',
+            hintText: 'Ex: (16) 99999-9999',
+            prefixIcon: Icon(Icons.phone_outlined, size: 22),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // RESUMO DO GRUPO
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.primaryContainer.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.groups_rounded, color: AppColors.primaryDark, size: 26),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      partySize == 1 ? 'Total: 1 pessoa' : 'Total: $partySize pessoas',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                    Text(
+                      _partyBreakdown(hasCompanion: _hasCompanion, childrenCount: _childrenCount),
+                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNotAttendingDetails() {
+    return TextField(
+      controller: _reasonController,
+      maxLines: 2,
+      textCapitalization: TextCapitalization.sentences,
+      style: const TextStyle(fontSize: 16),
+      decoration: const InputDecoration(
+        labelText: 'Motivo (opcional)',
+        hintText: 'Ex: Compromisso familiar, viagem, escala...',
+        alignLabelWithHint: true,
+      ),
+    );
+  }
+
+  Widget _buildStepperButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback? onPressed,
+  }) {
+    return IconButton.filledTonal(
+      onPressed: onPressed,
+      icon: Icon(icon),
+      tooltip: tooltip,
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.primaryContainer,
+        foregroundColor: AppColors.primaryDark,
+        disabledBackgroundColor: AppColors.surfaceVariant,
+        disabledForegroundColor: AppColors.textTertiary,
+      ),
     );
   }
 }
