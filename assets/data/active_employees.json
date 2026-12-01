@@ -1128,5 +1128,135 @@
     "regional": "Regional Vertente",
     "admissionDate": "27/10/2025",
     "lastPeriod": "2026-10"
+  },
+  "PJ01": {
+    "registration": "PJ01",
+    "name": "Alex Jose Vieira da Silva",
+    "cargo": "Coordenador de RH (PJ)",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "23/02/2026",
+    "lastPeriod": "2026-11"
+  },
+  "PJ02": {
+    "registration": "PJ02",
+    "name": "Cristhiane Viol Ribeiro de Oliveira",
+    "cargo": "Gestão Agropecuária (PJ)",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "",
+    "lastPeriod": "2026-11"
+  },
+  "PJ03": {
+    "registration": "PJ03",
+    "name": "Daniel Anelli",
+    "cargo": "Gestão Agropecuária (PJ)",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "19/11/2025",
+    "lastPeriod": "2026-11"
+  },
+  "PJ04": {
+    "registration": "PJ04",
+    "name": "Daniel Leandro dos Santos",
+    "cargo": "Irrigação (PJ)",
+    "sector": "Agrícola & Irrigação",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "21/08/2026",
+    "lastPeriod": "2026-11"
+  },
+  "PJ05": {
+    "registration": "PJ05",
+    "name": "Elisio Piovezani Vila",
+    "cargo": "CFO (PJ)",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "26/06/2023",
+    "lastPeriod": "2026-10"
+  },
+  "PJ06": {
+    "registration": "PJ06",
+    "name": "Flavio Ferreira",
+    "cargo": "Gerente de Pecuária (PJ)",
+    "sector": "Pecuária & Manejo",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "",
+    "lastPeriod": "2026-11"
+  },
+  "PJ07": {
+    "registration": "PJ07",
+    "name": "Gabriel (GT Inteligência Agro)",
+    "cargo": "Serviços Agrícolas (PJ)",
+    "sector": "Agrícola & Irrigação",
+    "unit": "Fazenda Vertente",
+    "regional": "Regional Vertente",
+    "admissionDate": "25/05/2026",
+    "lastPeriod": "2026-11"
+  },
+  "PJ08": {
+    "registration": "PJ08",
+    "name": "Icaro Raimundo dos Santos",
+    "cargo": "Apoio Administrativo / Financeiro (PJ)",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "",
+    "lastPeriod": "2026-11"
+  },
+  "PJ09": {
+    "registration": "PJ09",
+    "name": "Josemar (Ruralfield)",
+    "cargo": "Coordenador de Controladoria (PJ)",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "26/04/2023",
+    "lastPeriod": "2026-11"
+  },
+  "PJ10": {
+    "registration": "PJ10",
+    "name": "Luiz Augusto Passos de Souza",
+    "cargo": "Coordenador Fiscal (PJ)",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "30/03/2026",
+    "lastPeriod": "2026-11"
+  },
+  "PJ11": {
+    "registration": "PJ11",
+    "name": "Marcelo Lima",
+    "cargo": "Refrigeração / Elétrica (PJ)",
+    "sector": "Manutenção & Oficina",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "13/11/2024",
+    "lastPeriod": "2026-11"
+  },
+  "PJ12": {
+    "registration": "PJ12",
+    "name": "Marcio Bottan",
+    "cargo": "Gerente de Frota (PJ)",
+    "sector": "Máquinas & Operação",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "",
+    "lastPeriod": "2026-11"
+  },
+  "PJ13": {
+    "registration": "PJ13",
+    "name": "Rubens Coelho",
+    "cargo": "Gerente Financeiro (PJ)",
+    "sector": "Administrativo & Gestão",
+    "unit": "Fazenda Pedra",
+    "regional": "Regional Pedra",
+    "admissionDate": "",
+    "lastPeriod": "2026-11"
   }
 }
