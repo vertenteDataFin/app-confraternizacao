@@ -1,11 +1,11 @@
 {
-    "name": "HoraExtra Fácil",
-    "short_name": "HoraExtra",
+    "name": "Confraternização 2026",
+    "short_name": "Confrat. 2026",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#486E8A",
     "theme_color": "#486E8A",
-    "description": "HoraExtra Fácil - Gestão e Autorização de Horas Extras",
+    "description": "Confraternização 2026 - Confirmação de Presença Oficial",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
