@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -7,16 +8,29 @@ import '../../../data/models/event_rsvp_model.dart';
 import '../../../data/services/employee_validation_service.dart';
 import '../../../data/services/event_rsvp_service.dart';
 
+String _normalizeText(String text) {
+  var str = text.toLowerCase().trim();
+  const withDia = 'ÀÁÂÃÄÅàáâãäåÒÓÔÕÕÖØòóôõöøÈÉÊËèéêëðÇçÐÌÍÎÏìíîïÙÚÛÜùúûüÑñŠšŸÿýŽž';
+  const withoutDia = 'AAAAAAaaaaaaOOOOOOOooooooEEEEeeeeoCcDIIIIiiiiUUUUuuuuNnSsYyyZz';
+  for (int i = 0; i < withDia.length; i++) {
+    str = str.replaceAll(withDia[i], withoutDia[i]);
+  }
+  return str;
+}
+
 class _EmployeeRsvpEntry {
   final String registration;
   final String name;
+  final String normalizedName;
+  final String searchIndex;
   final String cargo;
   final String sector;
   final String unit;
   final String regional;
+  final String unitGroup; // 'Pedra' ou 'Vertente'
   final EventRsvpModel? rsvp;
 
-  const _EmployeeRsvpEntry({
+  _EmployeeRsvpEntry({
     required this.registration,
     required this.name,
     required this.cargo,
@@ -24,22 +38,16 @@ class _EmployeeRsvpEntry {
     required this.unit,
     required this.regional,
     this.rsvp,
-  });
+  })  : normalizedName = _normalizeText(name),
+        unitGroup = (regional.toLowerCase().contains('pedra') || unit.toLowerCase().contains('pedra'))
+            ? 'Pedra'
+            : 'Vertente',
+        searchIndex = _normalizeText('$name $registration $cargo $sector $unit $regional');
 
   bool get hasResponded => rsvp != null;
   bool get isAttending => rsvp != null && rsvp!.isAttending;
   bool get isDeclined => rsvp != null && !rsvp!.isAttending;
   bool get isPending => rsvp == null;
-
-  /// Agrupa em Unidade Pedra ou Unidade Vertente
-  String get unitGroup {
-    final regLower = regional.toLowerCase();
-    final unitLower = unit.toLowerCase();
-    if (regLower.contains('pedra') || unitLower.contains('pedra')) {
-      return 'Pedra';
-    }
-    return 'Vertente';
-  }
 }
 
 class RsvpAdminDashboardScreen extends StatefulWidget {
@@ -54,8 +62,14 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
   final _employeeService = EmployeeValidationService();
   final _searchController = TextEditingController();
 
+  StreamSubscription<List<EventRsvpModel>>? _rsvpSubscription;
+
   List<Map<String, dynamic>> _allEmployees = [];
+  List<EventRsvpModel> _allRsvps = [];
+  List<_EmployeeRsvpEntry> _allEntries = [];
+
   bool _isLoadingEmployees = true;
+  bool _isLoadingRsvps = true;
 
   String _searchQuery = '';
   String _selectedStatusFilter = 'Todos';
@@ -69,32 +83,28 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
   void initState() {
     super.initState();
     _loadEmployees();
+    // Mantém uma única assinatura contínua no Firestore (sem recriar a cada setState)
+    _rsvpSubscription = _rsvpService.getAllRsvpsStream().listen((rsvps) {
+      if (!mounted) return;
+      _allRsvps = rsvps;
+      _isLoadingRsvps = false;
+      _rebuildMergedEntries();
+    });
   }
 
   Future<void> _loadEmployees() async {
     final employees = await _employeeService.getAllActiveEmployees();
-    if (mounted) {
-      setState(() {
-        _allEmployees = employees;
-        _isLoadingEmployees = false;
-      });
-    }
+    if (!mounted) return;
+    _allEmployees = employees;
+    _isLoadingEmployees = false;
+    _rebuildMergedEntries();
   }
 
   @override
   void dispose() {
+    _rsvpSubscription?.cancel();
     _searchController.dispose();
     super.dispose();
-  }
-
-  String _normalize(String text) {
-    var str = text.toLowerCase().trim();
-    const withDia = 'ÀÁÂÃÄÅàáâãäåÒÓÔÕÕÖØòóôõöøÈÉÊËèéêëðÇçÐÌÍÎÏìíîïÙÚÛÜùúûüÑñŠšŸÿýŽž';
-    const withoutDia = 'AAAAAAaaaaaaOOOOOOOooooooEEEEeeeeoCcDIIIIiiiiUUUUuuuuNnSsYyyZz';
-    for (int i = 0; i < withDia.length; i++) {
-      str = str.replaceAll(withDia[i], withoutDia[i]);
-    }
-    return str;
   }
 
   String _normalizeReg(String reg) {
@@ -103,9 +113,9 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     return intVal != null ? intVal.toString() : clean;
   }
 
-  List<_EmployeeRsvpEntry> _buildMergedEntries(List<EventRsvpModel> allRsvps) {
+  void _rebuildMergedEntries() {
     final Map<String, EventRsvpModel> rsvpByReg = {};
-    for (final rsvp in allRsvps) {
+    for (final rsvp in _allRsvps) {
       rsvpByReg[_normalizeReg(rsvp.registration)] = rsvp;
     }
 
@@ -134,7 +144,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     }
 
     // Inclui eventuais respostas no Firestore cuja matrícula não conste no JSON
-    for (final rsvp in allRsvps) {
+    for (final rsvp in _allRsvps) {
       final normReg = _normalizeReg(rsvp.registration);
       if (!matchedRegs.contains(normReg)) {
         entries.add(
@@ -151,9 +161,12 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
       }
     }
 
-    // Ordena em ordem alfabética (A-Z) ignorando acentos e caixa
-    entries.sort((a, b) => _normalize(a.name).compareTo(_normalize(b.name)));
-    return entries;
+    // Ordena em ordem alfabética (A-Z) uma única vez ao receber dados
+    entries.sort((a, b) => a.normalizedName.compareTo(b.normalizedName));
+
+    setState(() {
+      _allEntries = entries;
+    });
   }
 
   void _exportSummaryToClipboard(List<_EmployeeRsvpEntry> entries) {
@@ -169,7 +182,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     final pedraAll = entries.where((e) => e.unitGroup == 'Pedra').toList();
     final vertenteAll = entries.where((e) => e.unitGroup == 'Vertente').toList();
 
-    // Transporte por ponto
     final Map<String, int> busByPoint = {};
     for (final e in confirmed.where((e) => e.rsvp!.needsTransport)) {
       final r = e.rsvp!;
@@ -233,6 +245,56 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = _isLoadingEmployees || _isLoadingRsvps;
+
+    final confirmedEntries = _allEntries.where((e) => e.isAttending).toList();
+    final declinedEntries = _allEntries.where((e) => e.isDeclined).toList();
+    final pendingEntries = _allEntries.where((e) => e.isPending).toList();
+
+    final companions = confirmedEntries.where((e) => e.rsvp!.hasCompanion).length;
+    final children = confirmedEntries.fold<int>(0, (sum, e) => sum + e.rsvp!.childrenCount);
+    final totalHeadcount = confirmedEntries.length + companions + children;
+    final busPassTotal = confirmedEntries.where((e) => e.rsvp!.needsTransport).fold<int>(
+          0,
+          (sum, e) => sum + 1 + (e.rsvp!.hasCompanion ? 1 : 0) + e.rsvp!.childrenCount,
+        );
+    final checkedInCount = confirmedEntries.where((e) => e.rsvp!.checkedIn).length;
+
+    final totalPedra = _allEntries.where((e) => e.unitGroup == 'Pedra').length;
+    final totalVertente = _allEntries.where((e) => e.unitGroup == 'Vertente').length;
+
+    final normalizedQuery = _searchQuery.isNotEmpty ? _normalizeText(_searchQuery) : '';
+
+    final filtered = _allEntries.where((e) {
+      if (_selectedUnitFilter != 'Todas' && e.unitGroup != _selectedUnitFilter) {
+        return false;
+      }
+
+      if (_selectedStatusFilter == 'Confirmados' && !e.isAttending) return false;
+      if (_selectedStatusFilter == 'Não Vão' && !e.isDeclined) return false;
+      if (_selectedStatusFilter == 'Não Confirmaram' && !e.isPending) return false;
+      if (_selectedStatusFilter == 'Ônibus' && (!e.isAttending || !e.rsvp!.needsTransport)) return false;
+      if (_selectedStatusFilter == 'Portaria (Check-in)' && (!e.isAttending || !e.rsvp!.checkedIn)) {
+        return false;
+      }
+
+      if (_selectedSectorFilter != 'Todos' && e.sector != _selectedSectorFilter) {
+        return false;
+      }
+
+      if (normalizedQuery.isNotEmpty && !e.searchIndex.contains(normalizedQuery)) {
+        return false;
+      }
+
+      return true;
+    }).toList();
+
+    final pedraFiltered = filtered.where((e) => e.unitGroup == 'Pedra').toList();
+    final vertenteFiltered = filtered.where((e) => e.unitGroup == 'Vertente').toList();
+
+    final showPedraSection = _selectedUnitFilter == 'Todas' || _selectedUnitFilter == 'Pedra';
+    final showVertenteSection = _selectedUnitFilter == 'Todas' || _selectedUnitFilter == 'Vertente';
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -241,326 +303,278 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
           IconButton(
             icon: const Icon(Icons.share_rounded),
             tooltip: 'Copiar Resumo Consolidado',
-            onPressed: () async {
-              final stream = _rsvpService.getAllRsvpsStream();
-              final firstList = await stream.first;
-              final entries = _buildMergedEntries(firstList);
-              _exportSummaryToClipboard(entries);
-            },
+            onPressed: isLoading ? null : () => _exportSummaryToClipboard(_allEntries),
           ),
         ],
       ),
-      body: StreamBuilder<List<EventRsvpModel>>(
-        stream: _rsvpService.getAllRsvpsStream(),
-        builder: (context, snapshot) {
-          if (_isLoadingEmployees || snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : CustomScrollView(
+              slivers: [
+                // TOPO: Métricas, botão exportar e filtros
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final isWide = constraints.maxWidth >= 900;
+                            final cards = [
+                              _buildMetricCard(
+                                'Confirmados (Vão)',
+                                '${confirmedEntries.length}',
+                                'de ${_allEntries.length} colaboradores',
+                                AppColors.approved,
+                                AppColors.approvedLight,
+                                Icons.check_circle_outline_rounded,
+                              ),
+                              _buildMetricCard(
+                                'Não Comparecerão',
+                                '${declinedEntries.length}',
+                                'Recusas registradas',
+                                AppColors.rejected,
+                                AppColors.rejectedLight,
+                                Icons.cancel_outlined,
+                              ),
+                              _buildMetricCard(
+                                'Não Confirmaram',
+                                '${pendingEntries.length}',
+                                'Aguardando resposta',
+                                AppColors.pending,
+                                AppColors.pendingLight,
+                                Icons.hourglass_empty_rounded,
+                              ),
+                              _buildMetricCard(
+                                'TOTAL GERAL',
+                                '$totalHeadcount',
+                                'Buffet ($companions acomp. • $children cr.)',
+                                AppColors.primaryDark,
+                                AppColors.primaryContainer.withValues(alpha: 0.65),
+                                Icons.restaurant_rounded,
+                              ),
+                              _buildMetricCard(
+                                'Ônibus / Van',
+                                '$busPassTotal',
+                                'Passageiros totais',
+                                AppColors.primary,
+                                AppColors.primaryContainer,
+                                Icons.directions_bus_rounded,
+                              ),
+                              _buildMetricCard(
+                                'Check-in Portaria',
+                                '$checkedInCount / ${confirmedEntries.length}',
+                                'Presentes no local',
+                                AppColors.approved,
+                                AppColors.approvedLight,
+                                Icons.fact_check_rounded,
+                              ),
+                            ];
 
-          final allRsvps = snapshot.data ?? [];
-          final allEntries = _buildMergedEntries(allRsvps);
-
-          final confirmedEntries = allEntries.where((e) => e.isAttending).toList();
-          final declinedEntries = allEntries.where((e) => e.isDeclined).toList();
-          final pendingEntries = allEntries.where((e) => e.isPending).toList();
-
-          final companions = confirmedEntries.where((e) => e.rsvp!.hasCompanion).length;
-          final children = confirmedEntries.fold<int>(0, (sum, e) => sum + e.rsvp!.childrenCount);
-          final totalHeadcount = confirmedEntries.length + companions + children;
-          final busPassTotal = confirmedEntries.where((e) => e.rsvp!.needsTransport).fold<int>(
-                0,
-                (sum, e) => sum + 1 + (e.rsvp!.hasCompanion ? 1 : 0) + e.rsvp!.childrenCount,
-              );
-          final checkedInCount = confirmedEntries.where((e) => e.rsvp!.checkedIn).length;
-
-          final totalPedra = allEntries.where((e) => e.unitGroup == 'Pedra').length;
-          final totalVertente = allEntries.where((e) => e.unitGroup == 'Vertente').length;
-
-          // Aplicação dos filtros mantendo a ordem alfabética
-          final filtered = allEntries.where((e) {
-            if (_selectedUnitFilter != 'Todas' && e.unitGroup != _selectedUnitFilter) {
-              return false;
-            }
-
-            if (_selectedStatusFilter == 'Confirmados' && !e.isAttending) return false;
-            if (_selectedStatusFilter == 'Não Vão' && !e.isDeclined) return false;
-            if (_selectedStatusFilter == 'Não Confirmaram' && !e.isPending) return false;
-            if (_selectedStatusFilter == 'Ônibus' && (!e.isAttending || !e.rsvp!.needsTransport)) return false;
-            if (_selectedStatusFilter == 'Portaria (Check-in)' && (!e.isAttending || !e.rsvp!.checkedIn)) {
-              return false;
-            }
-
-            if (_selectedSectorFilter != 'Todos' && e.sector != _selectedSectorFilter) {
-              return false;
-            }
-
-            if (_searchQuery.isNotEmpty) {
-              final q = _normalize(_searchQuery);
-              final matchName = _normalize(e.name).contains(q);
-              final matchReg = e.registration.toLowerCase().contains(q);
-              final matchCargo = _normalize(e.cargo).contains(q);
-              final matchSector = _normalize(e.sector).contains(q);
-              final matchUnit = _normalize(e.unit).contains(q);
-              final matchRegional = _normalize(e.regional).contains(q);
-              return matchName || matchReg || matchCargo || matchSector || matchUnit || matchRegional;
-            }
-
-            return true;
-          }).toList();
-
-          final pedraFiltered = filtered.where((e) => e.unitGroup == 'Pedra').toList();
-          final vertenteFiltered = filtered.where((e) => e.unitGroup == 'Vertente').toList();
-
-          final showPedraSection = _selectedUnitFilter == 'Todas' || _selectedUnitFilter == 'Pedra';
-          final showVertenteSection = _selectedUnitFilter == 'Todas' || _selectedUnitFilter == 'Vertente';
-
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              // CARDS DE MÉTRICAS EM DESTAQUE (Responsivo)
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final isWide = constraints.maxWidth >= 900;
-                  final cards = [
-                    _buildMetricCard(
-                      'Confirmados (Vão)',
-                      '${confirmedEntries.length}',
-                      'de ${allEntries.length} colaboradores',
-                      AppColors.approved,
-                      AppColors.approvedLight,
-                      Icons.check_circle_outline_rounded,
-                    ),
-                    _buildMetricCard(
-                      'Não Comparecerão',
-                      '${declinedEntries.length}',
-                      'Recusas registradas',
-                      AppColors.rejected,
-                      AppColors.rejectedLight,
-                      Icons.cancel_outlined,
-                    ),
-                    _buildMetricCard(
-                      'Não Confirmaram',
-                      '${pendingEntries.length}',
-                      'Aguardando resposta',
-                      AppColors.pending,
-                      AppColors.pendingLight,
-                      Icons.hourglass_empty_rounded,
-                    ),
-                    _buildMetricCard(
-                      'TOTAL GERAL',
-                      '$totalHeadcount',
-                      'Buffet ($companions acomp. • $children cr.)',
-                      AppColors.primaryDark,
-                      AppColors.primaryContainer.withValues(alpha: 0.65),
-                      Icons.restaurant_rounded,
-                    ),
-                    _buildMetricCard(
-                      'Ônibus / Van',
-                      '$busPassTotal',
-                      'Passageiros totais',
-                      AppColors.primary,
-                      AppColors.primaryContainer,
-                      Icons.directions_bus_rounded,
-                    ),
-                    _buildMetricCard(
-                      'Check-in Portaria',
-                      '$checkedInCount / ${confirmedEntries.length}',
-                      'Presentes no local',
-                      AppColors.approved,
-                      AppColors.approvedLight,
-                      Icons.fact_check_rounded,
-                    ),
-                  ];
-
-                  final crossAxisCount = isWide ? 3 : 2;
-                  final rows = <Widget>[];
-                  for (var i = 0; i < cards.length; i += crossAxisCount) {
-                    final rowChildren = <Widget>[];
-                    for (var j = 0; j < crossAxisCount; j++) {
-                      if (j > 0) rowChildren.add(const SizedBox(width: 10));
-                      if (i + j < cards.length) {
-                        rowChildren.add(Expanded(child: cards[i + j]));
-                      } else {
-                        rowChildren.add(const Expanded(child: SizedBox.shrink()));
-                      }
-                    }
-                    if (i > 0) rows.add(const SizedBox(height: 10));
-                    rows.add(Row(children: rowChildren));
-                  }
-                  return Column(children: rows);
-                },
-              ),
-
-              const SizedBox(height: 16),
-
-              // BOTÃO RÁPIDO PARA COPIAR RELATÓRIO
-              ElevatedButton.icon(
-                onPressed: () => _exportSummaryToClipboard(allEntries),
-                icon: const Icon(Icons.copy_rounded, size: 18),
-                label: const Text('Copiar Relatório Completo para WhatsApp / RH'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
-
-              const SizedBox(height: 18),
-
-              // BUSCA
-              TextField(
-                controller: _searchController,
-                onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                decoration: InputDecoration(
-                  hintText: 'Buscar funcionário por nome, matrícula, cargo, setor ou unidade...',
-                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                  suffixIcon: _searchQuery.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, size: 18),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _searchQuery = '');
+                            final crossAxisCount = isWide ? 3 : 2;
+                            final rows = <Widget>[];
+                            for (var i = 0; i < cards.length; i += crossAxisCount) {
+                              final rowChildren = <Widget>[];
+                              for (var j = 0; j < crossAxisCount; j++) {
+                                if (j > 0) rowChildren.add(const SizedBox(width: 10));
+                                if (i + j < cards.length) {
+                                  rowChildren.add(Expanded(child: cards[i + j]));
+                                } else {
+                                  rowChildren.add(const Expanded(child: SizedBox.shrink()));
+                                }
+                              }
+                              if (i > 0) rows.add(const SizedBox(height: 10));
+                              rows.add(Row(children: rowChildren));
+                            }
+                            return Column(children: rows);
                           },
-                        )
-                      : null,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // FILTRO DE UNIDADE (Pedra / Vertente)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildUnitChip('Todas', 'Todas as Unidades (${allEntries.length})'),
-                    const SizedBox(width: 6),
-                    _buildUnitChip('Pedra', 'Unidade Pedra ($totalPedra)'),
-                    const SizedBox(width: 6),
-                    _buildUnitChip('Vertente', 'Unidade Vertente ($totalVertente)'),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              // CHIPS DE STATUS (Com contagem)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    ('Todos', 'Todos (${allEntries.length})'),
-                    ('Confirmados', 'Vão (${confirmedEntries.length})'),
-                    ('Não Vão', 'Não Vão (${declinedEntries.length})'),
-                    ('Não Confirmaram', 'Não Confirmaram (${pendingEntries.length})'),
-                    ('Ônibus', 'Ônibus'),
-                    ('Portaria (Check-in)', 'Portaria (Check-in)'),
-                  ].map((item) {
-                    final key = item.$1;
-                    final label = item.$2;
-                    final isSel = _selectedStatusFilter == key;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(
-                        label: Text(label),
-                        selected: isSel,
-                        onSelected: (selected) {
-                          if (selected) setState(() => _selectedStatusFilter = key);
-                        },
-                        selectedColor: AppColors.primary,
-                        backgroundColor: AppColors.surfaceVariant,
-                        labelStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
-                          color: isSel ? Colors.white : AppColors.textPrimary,
                         ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-
-              const SizedBox(height: 6),
-
-              // CHIPS DE SETOR
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: ['Todos', ...AppConstants.departments].map((sec) {
-                    final isSel = _selectedSectorFilter == sec;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: FilterChip(
-                        label: Text(sec == 'Todos' ? 'Todos os Setores' : sec),
-                        selected: isSel,
-                        onSelected: (selected) {
-                          setState(() => _selectedSectorFilter = selected ? sec : 'Todos');
-                        },
-                        selectedColor: AppColors.primaryContainer,
-                        backgroundColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
-                        labelStyle: TextStyle(
-                          fontSize: 11,
-                          fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
-                          color: isSel ? AppColors.primaryDark : AppColors.textSecondary,
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: () => _exportSummaryToClipboard(_allEntries),
+                          icon: const Icon(Icons.copy_rounded, size: 18),
+                          label: const Text('Copiar Relatório Completo para WhatsApp / RH'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
                         ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // CABEÇALHO GERAL DA LISTAGEM
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Lista de Funcionários — Ordem Alfabética (${filtered.length})',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primaryDark),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 10),
-
-              if (filtered.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 30),
-                  child: Center(
-                    child: Text(
-                      'Nenhum funcionário encontrado com os filtros selecionados.',
-                      style: TextStyle(color: AppColors.textSecondary),
+                        const SizedBox(height: 18),
+                        TextField(
+                          controller: _searchController,
+                          onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                          decoration: InputDecoration(
+                            hintText: 'Buscar funcionário por nome, matrícula, cargo, setor ou unidade...',
+                            prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                            suffixIcon: _searchQuery.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear, size: 18),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _searchQuery = '');
+                                    },
+                                  )
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _buildUnitChip('Todas', 'Todas as Unidades (${_allEntries.length})'),
+                              const SizedBox(width: 6),
+                              _buildUnitChip('Pedra', 'Unidade Pedra ($totalPedra)'),
+                              const SizedBox(width: 6),
+                              _buildUnitChip('Vertente', 'Unidade Vertente ($totalVertente)'),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              ('Todos', 'Todos (${_allEntries.length})'),
+                              ('Confirmados', 'Vão (${confirmedEntries.length})'),
+                              ('Não Vão', 'Não Vão (${declinedEntries.length})'),
+                              ('Não Confirmaram', 'Não Confirmaram (${pendingEntries.length})'),
+                              ('Ônibus', 'Ônibus'),
+                              ('Portaria (Check-in)', 'Portaria (Check-in)'),
+                            ].map((item) {
+                              final key = item.$1;
+                              final label = item.$2;
+                              final isSel = _selectedStatusFilter == key;
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: ChoiceChip(
+                                  label: Text(label),
+                                  selected: isSel,
+                                  onSelected: (selected) {
+                                    if (selected) setState(() => _selectedStatusFilter = key);
+                                  },
+                                  selectedColor: AppColors.primary,
+                                  backgroundColor: AppColors.surfaceVariant,
+                                  labelStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+                                    color: isSel ? Colors.white : AppColors.textPrimary,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: ['Todos', ...AppConstants.departments].map((sec) {
+                              final isSel = _selectedSectorFilter == sec;
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: FilterChip(
+                                  label: Text(sec == 'Todos' ? 'Todos os Setores' : sec),
+                                  selected: isSel,
+                                  onSelected: (selected) {
+                                    setState(() => _selectedSectorFilter = selected ? sec : 'Todos');
+                                  },
+                                  selectedColor: AppColors.primaryContainer,
+                                  backgroundColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                                  labelStyle: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
+                                    color: isSel ? AppColors.primaryDark : AppColors.textSecondary,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Lista de Funcionários — Ordem Alfabética (${filtered.length})',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                )
-              else ...[
-                // SEÇÃO UNIDADE PEDRA
-                if (showPedraSection && pedraFiltered.isNotEmpty) ...[
-                  _buildUnitSection(
-                    title: 'Unidade Pedra',
-                    entries: pedraFiltered,
-                    isExpanded: _isPedraExpanded,
-                    onToggle: () => setState(() => _isPedraExpanded = !_isPedraExpanded),
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                ),
 
-                // SEÇÃO UNIDADE VERTENTE
-                if (showVertenteSection && vertenteFiltered.isNotEmpty) ...[
-                  _buildUnitSection(
-                    title: 'Unidade Vertente',
-                    entries: vertenteFiltered,
-                    isExpanded: _isVertenteExpanded,
-                    onToggle: () => setState(() => _isVertenteExpanded = !_isVertenteExpanded),
-                  ),
+                if (filtered.isEmpty)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 30, horizontal: 16),
+                      child: Center(
+                        child: Text(
+                          'Nenhum funcionário encontrado com os filtros selecionados.',
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
+                      ),
+                    ),
+                  )
+                else ...[
+                  // SEÇÃO UNIDADE PEDRA (renderização preguiçosa/virtualizada via SliverList.builder)
+                  if (showPedraSection && pedraFiltered.isNotEmpty) ...[
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                      sliver: SliverToBoxAdapter(
+                        child: _buildUnitHeader(
+                          title: 'Unidade Pedra',
+                          entries: pedraFiltered,
+                          isExpanded: _isPedraExpanded,
+                          onToggle: () => setState(() => _isPedraExpanded = !_isPedraExpanded),
+                        ),
+                      ),
+                    ),
+                    if (_isPedraExpanded)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        sliver: SliverList.builder(
+                          itemCount: pedraFiltered.length,
+                          itemBuilder: (context, index) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _buildEmployeeCard(pedraFiltered[index]),
+                          ),
+                        ),
+                      ),
+                  ],
+
+                  // SEÇÃO UNIDADE VERTENTE (renderização preguiçosa/virtualizada via SliverList.builder)
+                  if (showVertenteSection && vertenteFiltered.isNotEmpty) ...[
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                      sliver: SliverToBoxAdapter(
+                        child: _buildUnitHeader(
+                          title: 'Unidade Vertente',
+                          entries: vertenteFiltered,
+                          isExpanded: _isVertenteExpanded,
+                          onToggle: () => setState(() => _isVertenteExpanded = !_isVertenteExpanded),
+                        ),
+                      ),
+                    ),
+                    if (_isVertenteExpanded)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        sliver: SliverList.builder(
+                          itemCount: vertenteFiltered.length,
+                          itemBuilder: (context, index) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _buildEmployeeCard(vertenteFiltered[index]),
+                          ),
+                        ),
+                      ),
+                  ],
                 ],
               ],
-            ],
-          );
-        },
-      ),
+            ),
     );
   }
 
@@ -587,7 +601,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     );
   }
 
-  Widget _buildUnitSection({
+  Widget _buildUnitHeader({
     required String title,
     required List<_EmployeeRsvpEntry> entries,
     required bool isExpanded,
@@ -597,89 +611,62 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     final declinedCount = entries.where((e) => e.isDeclined).length;
     final pendingCount = entries.where((e) => e.isPending).length;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Cabeçalho da Unidade (clicável para recolher/expandir)
-          InkWell(
-            onTap: onToggle,
-            borderRadius: BorderRadius.vertical(
-              top: const Radius.circular(16),
-              bottom: Radius.circular(isExpanded ? 0 : 16),
-            ),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: AppColors.primaryDark.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.vertical(
-                  top: const Radius.circular(15),
-                  bottom: Radius.circular(isExpanded ? 0 : 15),
+    return Material(
+      color: AppColors.primaryDark.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryDark,
+                  borderRadius: BorderRadius.circular(10),
                 ),
+                child: const Icon(Icons.agriculture_rounded, color: Colors.white, size: 20),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryDark,
-                      borderRadius: BorderRadius.circular(10),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$title (${entries.length})',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryDark,
+                      ),
                     ),
-                    child: const Icon(Icons.agriculture_rounded, color: Colors.white, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
-                        Text(
-                          '$title (${entries.length})',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primaryDark,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: [
-                            _buildMiniStatPill('$goingCount vão', AppColors.approved, AppColors.approvedLight),
-                            _buildMiniStatPill('$declinedCount não vão', AppColors.rejected, AppColors.rejectedLight),
-                            _buildMiniStatPill('$pendingCount pendentes', AppColors.pending, AppColors.pendingLight),
-                          ],
-                        ),
+                        _buildMiniStatPill('$goingCount vão', AppColors.approved, AppColors.approvedLight),
+                        _buildMiniStatPill('$declinedCount não vão', AppColors.rejected, AppColors.rejectedLight),
+                        _buildMiniStatPill('$pendingCount pendentes', AppColors.pending, AppColors.pendingLight),
                       ],
                     ),
-                  ),
-                  AnimatedRotation(
-                    turns: isExpanded ? 0.5 : 0.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primaryDark, size: 26),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+              AnimatedRotation(
+                turns: isExpanded ? 0.5 : 0.0,
+                duration: const Duration(milliseconds: 180),
+                child: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primaryDark, size: 26),
+              ),
+            ],
           ),
-
-          if (isExpanded) ...[
-            const Divider(height: 1, color: AppColors.border),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(12),
-              itemCount: entries.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (context, index) => _buildEmployeeCard(entries[index]),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -790,7 +777,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                   ],
                 ),
               ),
-              // Botão de Check-in na portaria (somente para quem confirmou presença)
               if (entry.isAttending && rsvp != null) ...[
                 IconButton(
                   icon: Icon(
@@ -804,8 +790,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
               ],
             ],
           ),
-
-          // Detalhes extras para quem já respondeu
           if (rsvp != null) ...[
             const SizedBox(height: 8),
             const Divider(height: 1),
