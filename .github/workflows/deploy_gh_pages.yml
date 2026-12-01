@@ -36,6 +36,11 @@ jobs:
       - name: Build Web
         run: flutter build web --release --pwa-strategy=none --base-href "/${{ github.event.repository.name }}/"
 
+      - name: Cache-bust JS entrypoints
+        run: |
+          sed -i "s/flutter_bootstrap.js/flutter_bootstrap.js?v=${{ github.sha }}/g" build/web/index.html
+          sed -i "s/\"main.dart.js\"/\"main.dart.js?v=${{ github.sha }}\"/g" build/web/flutter_bootstrap.js
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
