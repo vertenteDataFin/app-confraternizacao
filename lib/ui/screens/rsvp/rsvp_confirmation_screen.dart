@@ -610,7 +610,7 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
                                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                                   ),
                                   subtitle: Text(
-                                    'Mat: ${emp['registration']} • ${emp['cargo']} • ${emp['sector']} (${emp['unit']})',
+                                    'Mat: ${emp['registration']} • ${emp['cargo']} • ${emp['unit']}',
                                     style: const TextStyle(fontSize: 11),
                                   ),
                                   trailing: const Icon(Icons.check_circle_outline_rounded, size: 18, color: AppColors.primary),
@@ -653,7 +653,7 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
                                           style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                         ),
                                         Text(
-                                          '${_selectedEmployee!['sector']} • ${_selectedEmployee!['unit']}',
+                                          '${_selectedEmployee!['unit']}',
                                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
                                         ),
                                       ],

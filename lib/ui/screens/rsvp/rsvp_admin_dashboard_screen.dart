@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_constants.dart';
 import '../../../data/models/event_rsvp_model.dart';
 import '../../../data/services/employee_validation_service.dart';
 import '../../../data/services/event_rsvp_service.dart';
@@ -74,7 +73,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
   String _searchQuery = '';
   String _selectedStatusFilter = 'Todos';
   String _selectedUnitFilter = 'Todas'; // Todas, Pedra, Vertente
-  String _selectedSectorFilter = 'Todos';
 
   bool _isPedraExpanded = true;
   bool _isVertenteExpanded = true;
@@ -229,7 +227,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
       buffer.writeln('• Nenhuma restrição alimentar informada');
     } else {
       for (final e in dietary) {
-        buffer.writeln('• ${e.name} (${e.unitGroup} - ${e.sector}): ${e.rsvp!.dietaryRestrictions}');
+        buffer.writeln('• ${e.name} (${e.unit}): ${e.rsvp!.dietaryRestrictions}');
       }
     }
     buffer.writeln('====================================');
@@ -275,10 +273,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
       if (_selectedStatusFilter == 'Não Confirmaram' && !e.isPending) return false;
       if (_selectedStatusFilter == 'Ônibus' && (!e.isAttending || !e.rsvp!.needsTransport)) return false;
       if (_selectedStatusFilter == 'Portaria (Check-in)' && (!e.isAttending || !e.rsvp!.checkedIn)) {
-        return false;
-      }
-
-      if (_selectedSectorFilter != 'Todos' && e.sector != _selectedSectorFilter) {
         return false;
       }
 
@@ -407,7 +401,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                           controller: _searchController,
                           onChanged: (val) => setState(() => _searchQuery = val.trim()),
                           decoration: InputDecoration(
-                            hintText: 'Buscar funcionário por nome, matrícula, cargo, setor ou unidade...',
+                            hintText: 'Buscar funcionário por nome, matrícula, cargo ou unidade...',
                             prefixIcon: const Icon(Icons.search_rounded, size: 20),
                             suffixIcon: _searchQuery.isNotEmpty
                                 ? IconButton(
@@ -462,32 +456,6 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                                     fontSize: 12,
                                     fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
                                     color: isSel ? Colors.white : AppColors.textPrimary,
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: ['Todos', ...AppConstants.departments].map((sec) {
-                              final isSel = _selectedSectorFilter == sec;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: FilterChip(
-                                  label: Text(sec == 'Todos' ? 'Todos os Setores' : sec),
-                                  selected: isSel,
-                                  onSelected: (selected) {
-                                    setState(() => _selectedSectorFilter = selected ? sec : 'Todos');
-                                  },
-                                  selectedColor: AppColors.primaryContainer,
-                                  backgroundColor: AppColors.surfaceVariant.withValues(alpha: 0.5),
-                                  labelStyle: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
-                                    color: isSel ? AppColors.primaryDark : AppColors.textSecondary,
                                   ),
                                 ),
                               );
@@ -771,7 +739,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                       style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                     Text(
-                      '${entry.sector} • ${entry.unit}',
+                      entry.unit,
                       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryDark),
                     ),
                   ],
