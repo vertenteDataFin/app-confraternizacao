@@ -158,6 +158,13 @@
   </div>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        for (var i = 0; i < registrations.length; i++) {
+          registrations[i].unregister();
+        }
+      });
+    }
     window.addEventListener('flutter-first-frame', function () {
       var splash = document.getElementById('splash-container');
       if (splash) {
