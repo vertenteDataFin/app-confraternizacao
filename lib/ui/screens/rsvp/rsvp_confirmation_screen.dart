@@ -88,7 +88,7 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
   Future<void> _selectEmployee(Map<String, dynamic> emp) async {
     setState(() {
       _selectedEmployee = emp;
-      _searchController.text = '${emp['name']} (Mat: ${emp['registration']})';
+      _searchController.text = emp['name']?.toString() ?? '';
       _suggestions = [];
     });
 
@@ -284,29 +284,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Divider(height: 1),
-                      ),
-                      const Text(
-                        'CÓDIGO DE CONVITE',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'CONF-${rsvp.registration}',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1,
-                          color: AppColors.primaryDark,
                         ),
                       ),
                     ],
@@ -871,10 +848,6 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
                           emp['name']?.toString() ?? '',
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                         ),
-                        subtitle: Text(
-                          'Mat: ${emp['registration']} • ${emp['cargo']} • ${emp['unit']}',
-                          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                        ),
                         trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
                         onTap: () => _selectEmployee(emp),
                       );
@@ -913,31 +886,13 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      emp['name']?.toString() ?? '',
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Matrícula ${emp['registration']} • ${emp['cargo']}',
-                      style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
-                    ),
-                    Text(
-                      '${emp['unit']}',
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primaryDark,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  emp['name']?.toString() ?? '',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],
