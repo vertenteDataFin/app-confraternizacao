@@ -448,40 +448,58 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.event_rounded, color: Colors.white, size: 16),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              AppConstants.eventDateText,
-                              style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
-                      ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 520;
+                        final vertenteCard = _buildFarmEventCard(
+                          farmName: 'Fazenda Vertente',
+                          dateText: AppConstants.eventVertenteDate,
+                        );
+                        final pedraCard = _buildFarmEventCard(
+                          farmName: 'Fazenda Pedra',
+                          dateText: AppConstants.eventPedraDate,
+                        );
+
+                        if (isWide) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: vertenteCard),
+                              const SizedBox(width: 10),
+                              Expanded(child: pedraCard),
+                            ],
+                          );
+                        }
+
+                        return Column(
+                          children: [
+                            vertenteCard,
+                            const SizedBox(height: 10),
+                            pedraCard,
+                          ],
+                        );
+                      },
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
+                        color: AppColors.pendingLight,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.pending.withValues(alpha: 0.5)),
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.location_on_rounded, color: Colors.white, size: 16),
-                          SizedBox(width: 8),
+                          Icon(Icons.campaign_rounded, color: AppColors.pending, size: 20),
+                          SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              AppConstants.eventLocation,
-                              style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                              AppConstants.eventDeadlineNotice,
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -979,6 +997,73 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildFarmEventCard({
+    required String farmName,
+    required String dateText,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.location_on_rounded, color: Colors.white, size: 16),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Confraternização $farmName',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _buildEventInfoRow(Icons.event_rounded, 'Data: $dateText'),
+          const SizedBox(height: 4),
+          _buildEventInfoRow(Icons.family_restroom_rounded, AppConstants.eventGuestsNote),
+          const SizedBox(height: 4),
+          _buildEventInfoRow(Icons.schedule_rounded, AppConstants.eventSchedule),
+          const SizedBox(height: 4),
+          _buildEventInfoRow(Icons.restaurant_rounded, AppConstants.eventBuffetNote),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEventInfoRow(IconData icon, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(icon, color: Colors.white70, size: 14),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              height: 1.3,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

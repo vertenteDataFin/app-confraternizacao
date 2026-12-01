@@ -3,10 +3,15 @@ class AppConstants {
   static const String appTagline = 'Confirmação de Presença Oficial';
 
   // Informações do Evento
-  static const String eventTitle = 'Festa de Fim de Ano 2026';
+  static const String eventTitle = 'Confraternização de Final de Ano 2026';
   static const String eventSubtitle = 'Celebrando Nossas Conquistas Juntos';
-  static const String eventDateText = 'Sábado, 19 de Dezembro de 2026 • 12:00';
-  static const String eventLocation = 'Clube da Associação / Sede Campestre';
+  static const String eventVertenteDate = '19/12/2026 (Sábado)';
+  static const String eventPedraDate = '20/12/2026 (Domingo)';
+  static const String eventSchedule = 'Início às 11:00 • Fim às 18:00';
+  static const String eventBuffetNote = 'Buffet encerra às 15:00';
+  static const String eventGuestsNote = 'Para familiares dependentes (esposa e filhos)';
+  static const String eventDeadlineNotice =
+      'Contamos com a presença de todos! Favor confirmar a presença até o dia 11/12.';
 
   // Pontos de Transporte / Ônibus da Empresa
   static const List<String> transportPoints = [
