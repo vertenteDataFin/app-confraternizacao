@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 
 class EmployeeValidationService {
@@ -19,28 +21,68 @@ class EmployeeValidationService {
     return str;
   }
 
-  /// Carrega a base oficial de colaboradores ativos da folha de pagamento
+  /// Colaboradores incluídos manualmente pelo RH (fora da folha embarcada no app)
+  static const String _extraCollection = 'event_extra_employees';
+  static const Duration _extraTtl = Duration(seconds: 30);
+
+  Map<String, dynamic>? _baseRaw;
+  Map<String, Map<String, dynamic>> _extras = {};
+  DateTime? _extrasLoadedAt;
+
+  CollectionReference<Map<String, dynamic>> get _extraRef =>
+      FirebaseFirestore.instance.collection(_extraCollection);
+
+  /// Lê do Firestore os colaboradores adicionados pelo RH. Em caso de falha
+  /// (sem internet, por exemplo) mantém o que já estava em memória.
+  Future<void> _refreshExtras({bool force = false}) async {
+    final loadedAt = _extrasLoadedAt;
+    if (!force && loadedAt != null && DateTime.now().difference(loadedAt) < _extraTtl) return;
+
+    try {
+      final snapshot = await _extraRef.get().timeout(const Duration(seconds: 8));
+      final Map<String, Map<String, dynamic>> loaded = {};
+      for (final doc in snapshot.docs) {
+        final data = Map<String, dynamic>.from(doc.data());
+        data['registration'] = doc.id;
+        data['manual'] = true;
+        loaded[doc.id] = data;
+      }
+      _extras = loaded;
+      _cachedEmployees = null; // força a remontagem da lista unificada
+    } catch (_) {
+      // Mantém a lista anterior; tenta de novo depois do intervalo.
+    }
+    _extrasLoadedAt = DateTime.now();
+  }
+
+  /// Carrega a base oficial de colaboradores ativos da folha de pagamento,
+  /// somada aos colaboradores adicionados manualmente pelo RH.
   Future<Map<String, Map<String, dynamic>>> _loadEmployees() async {
+    await _refreshExtras();
     if (_cachedEmployees != null) return _cachedEmployees!;
 
     try {
-      final jsonString = await rootBundle.loadString('assets/data/active_employees.json');
-      final Map<String, dynamic> rawMap = json.decode(jsonString);
+      _baseRaw ??= json.decode(await rootBundle.loadString('assets/data/active_employees.json'))
+          as Map<String, dynamic>;
 
       final Map<String, Map<String, dynamic>> parsed = {};
       final List<Map<String, dynamic>> unique = [];
 
-      rawMap.forEach((key, value) {
-        if (value is Map<String, dynamic>) {
-          parsed[key] = value;
-          unique.add(value);
-          // Normaliza com e sem zeros à esquerda para busca flexível
-          final intVal = int.tryParse(key);
-          if (intVal != null) {
-            parsed[intVal.toString()] = value;
-          }
+      void add(String key, Map<String, dynamic> value) {
+        if (parsed.containsKey(key)) return; // a folha tem prioridade sobre o cadastro manual
+        parsed[key] = value;
+        unique.add(value);
+        // Normaliza com e sem zeros à esquerda para busca flexível
+        final intVal = int.tryParse(key);
+        if (intVal != null) {
+          parsed[intVal.toString()] = value;
         }
+      }
+
+      _baseRaw!.forEach((key, value) {
+        if (value is Map<String, dynamic>) add(key, value);
       });
+      _extras.forEach(add);
 
       // Ordena a lista única alfabeticamente por nome
       unique.sort((a, b) => (a['name'] as String? ?? '').compareTo(b['name'] as String? ?? ''));
@@ -51,6 +93,60 @@ class EmployeeValidationService {
     } catch (e) {
       return {};
     }
+  }
+
+  /// Inclui um colaborador que não está na folha embarcada no app.
+  /// Sem matrícula informada, gera um identificador próprio ("RH" + número).
+  /// Lança [StateError] com mensagem pronta para exibir quando já existir
+  /// alguém com a mesma matrícula ou o mesmo nome.
+  Future<Map<String, dynamic>> addExtraEmployee({
+    required String name,
+    required String unitGroup, // 'Pedra' ou 'Vertente'
+    String registration = '',
+    String cargo = '',
+  }) async {
+    final cleanName = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    var reg = registration.trim().toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    final intReg = int.tryParse(reg);
+    if (intReg != null) reg = intReg.toString();
+
+    await _refreshExtras(force: true);
+    final employees = await _loadEmployees();
+
+    if (reg.isNotEmpty && employees.containsKey(reg)) {
+      throw StateError('Já existe um colaborador com a matrícula $reg: ${employees[reg]!['name']}.');
+    }
+    final normName = _normalize(cleanName);
+    for (final emp in _uniqueList ?? const <Map<String, dynamic>>[]) {
+      if (_normalize(emp['name'] as String? ?? '') == normName) {
+        throw StateError('$cleanName já está na lista.');
+      }
+    }
+
+    if (reg.isEmpty) {
+      reg = 'RH${DateTime.now().millisecondsSinceEpoch ~/ 1000}';
+    }
+
+    final data = <String, dynamic>{
+      'registration': reg,
+      'name': cleanName,
+      'cargo': cargo.trim(),
+      'sector': '',
+      'unit': 'Fazenda $unitGroup',
+      'regional': 'Regional $unitGroup',
+      'manual': true,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+
+    await _extraRef.doc(reg).set(data).timeout(const Duration(seconds: 20));
+    await _refreshExtras(force: true);
+    return data;
+  }
+
+  /// Remove um colaborador adicionado manualmente pelo RH.
+  Future<void> removeExtraEmployee(String registration) async {
+    await _extraRef.doc(registration.trim()).delete().timeout(const Duration(seconds: 20));
+    await _refreshExtras(force: true);
   }
 
   /// Retorna a lista de todos os colaboradores ativos

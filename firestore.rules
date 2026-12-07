@@ -7,6 +7,12 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // Colaboradores incluídos manualmente pelo RH: o formulário lê para a busca
+    // e o painel do RH grava.
+    match /event_extra_employees/{registration} {
+      allow read, write: if true;
+    }
+
     // Todo o resto do banco fica bloqueado.
     match /{document=**} {
       allow read, write: if false;

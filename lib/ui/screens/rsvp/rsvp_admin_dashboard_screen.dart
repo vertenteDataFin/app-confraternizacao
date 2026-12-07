@@ -27,6 +27,7 @@ class _EmployeeRsvpEntry {
   final String unit;
   final String regional;
   final String unitGroup; // 'Pedra' ou 'Vertente'
+  final bool isManual; // adicionado pelo RH no painel (fora da folha)
   final EventRsvpModel? rsvp;
 
   _EmployeeRsvpEntry({
@@ -36,6 +37,7 @@ class _EmployeeRsvpEntry {
     required this.sector,
     required this.unit,
     required this.regional,
+    this.isManual = false,
     this.rsvp,
   })  : normalizedName = _normalizeText(name),
         unitGroup = (regional.toLowerCase().contains('pedra') || unit.toLowerCase().contains('pedra'))
@@ -136,6 +138,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
           sector: emp['sector']?.toString() ?? '',
           unit: emp['unit']?.toString() ?? '',
           regional: emp['regional']?.toString() ?? '',
+          isManual: emp['manual'] == true,
           rsvp: rsvp,
         ),
       );
@@ -165,6 +168,183 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     setState(() {
       _allEntries = entries;
     });
+  }
+
+  Future<void> _showAddEmployeeDialog() async {
+    final nameController = TextEditingController();
+    final regController = TextEditingController();
+    final cargoController = TextEditingController();
+    String? unitGroup;
+    String? errorText;
+    bool saving = false;
+
+    final added = await showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          Future<void> save() async {
+            final name = nameController.text.trim();
+            if (name.length < 3 || unitGroup == null) {
+              setDialogState(() => errorText = 'Informe o nome completo e a festa (Pedra ou Vertente).');
+              return;
+            }
+            setDialogState(() {
+              saving = true;
+              errorText = null;
+            });
+            try {
+              final emp = await _employeeService.addExtraEmployee(
+                name: name,
+                unitGroup: unitGroup!,
+                registration: regController.text,
+                cargo: cargoController.text,
+              );
+              if (dialogContext.mounted) Navigator.of(dialogContext).pop(emp);
+            } catch (e) {
+              setDialogState(() {
+                saving = false;
+                errorText = e is StateError
+                    ? e.message
+                    : (e is TimeoutException
+                        ? 'Não foi possível salvar agora. Verifique a internet e tente de novo.'
+                        : 'Erro ao salvar: $e');
+              });
+            }
+          }
+
+          return AlertDialog(
+            title: const Text('Adicionar funcionário'),
+            content: SizedBox(
+              width: 420,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Para quem ainda não está na folha. O nome passa a aparecer na busca da tela de confirmação.',
+                      style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: nameController,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(labelText: 'Nome completo *'),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Festa *',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      children: ['Pedra', 'Vertente'].map((u) {
+                        final isSel = unitGroup == u;
+                        return ChoiceChip(
+                          label: Text('Fazenda $u'),
+                          selected: isSel,
+                          onSelected: (_) => setDialogState(() => unitGroup = u),
+                          selectedColor: AppColors.primary,
+                          backgroundColor: AppColors.surfaceVariant,
+                          labelStyle: TextStyle(
+                            fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+                            color: isSel ? Colors.white : AppColors.textPrimary,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: regController,
+                      decoration: const InputDecoration(
+                        labelText: 'Matrícula (opcional)',
+                        helperText: 'Em branco, o sistema cria um identificador.',
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: cargoController,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(labelText: 'Cargo (opcional)'),
+                    ),
+                    if (errorText != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        errorText!,
+                        style: const TextStyle(fontSize: 13, color: AppColors.rejected, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: saving ? null : () => Navigator.of(dialogContext).pop(),
+                child: const Text('Cancelar'),
+              ),
+              ElevatedButton(
+                onPressed: saving ? null : save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                ),
+                child: Text(saving ? 'Salvando...' : 'Adicionar'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (added == null || !mounted) return;
+    await _loadEmployees();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${added['name']} adicionado(a) à lista.'),
+        backgroundColor: AppColors.approved,
+      ),
+    );
+  }
+
+  Future<void> _confirmRemoveManualEmployee(_EmployeeRsvpEntry entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remover da lista?'),
+        content: Text(
+          entry.hasResponded
+              ? '${entry.name} já respondeu. O nome sai da busca, mas a resposta continua registrada no painel.'
+              : '${entry.name} deixa de aparecer na busca da tela de confirmação.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.rejected),
+            child: const Text('Remover'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await _employeeService.removeExtraEmployee(entry.registration);
+      await _loadEmployees();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível remover: $e'), backgroundColor: AppColors.rejected),
+      );
+    }
   }
 
   void _exportSummaryToClipboard(List<_EmployeeRsvpEntry> entries) {
@@ -350,6 +530,18 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          onPressed: _showAddEmployeeDialog,
+                          icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                          label: const Text('Adicionar funcionário'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primaryDark,
+                            side: const BorderSide(color: AppColors.primary),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
@@ -691,7 +883,11 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Mat: ${entry.registration} • ${entry.cargo}',
+                      [
+                        'Mat: ${entry.registration}',
+                        if (entry.cargo.isNotEmpty) entry.cargo,
+                        if (entry.isManual) 'adicionado pelo RH',
+                      ].join(' • '),
                       style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                     Text(
@@ -701,6 +897,13 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                   ],
                 ),
               ),
+              if (entry.isManual)
+                IconButton(
+                  icon: const Icon(Icons.person_remove_alt_1_outlined, size: 20),
+                  color: AppColors.textSecondary,
+                  tooltip: 'Remover da lista',
+                  onPressed: () => _confirmRemoveManualEmployee(entry),
+                ),
             ],
           ),
           if (rsvp != null) ...[
