@@ -104,6 +104,7 @@ class EmployeeValidationService {
     required String unitGroup, // 'Pedra' ou 'Vertente'
     String registration = '',
     String cargo = '',
+    bool selfRegistered = false, // a própria pessoa se incluiu na tela de confirmação
   }) async {
     final cleanName = name.trim().replaceAll(RegExp(r'\s+'), ' ');
     var reg = registration.trim().toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
@@ -124,7 +125,7 @@ class EmployeeValidationService {
     }
 
     if (reg.isEmpty) {
-      reg = 'RH${DateTime.now().millisecondsSinceEpoch ~/ 1000}';
+      reg = '${selfRegistered ? 'SC' : 'RH'}${DateTime.now().millisecondsSinceEpoch ~/ 1000}';
     }
 
     final data = <String, dynamic>{
@@ -135,12 +136,29 @@ class EmployeeValidationService {
       'unit': 'Fazenda $unitGroup',
       'regional': 'Regional $unitGroup',
       'manual': true,
+      'selfRegistered': selfRegistered,
       'createdAt': FieldValue.serverTimestamp(),
     };
 
     await _extraRef.doc(reg).set(data).timeout(const Duration(seconds: 20));
     await _refreshExtras(force: true);
     return data;
+  }
+
+  /// Atualiza um colaborador incluído manualmente (pelo RH ou pela própria pessoa).
+  Future<void> updateExtraEmployee(
+    String registration, {
+    required String name,
+    required String unitGroup,
+    required bool selfRegistered,
+  }) async {
+    await _extraRef.doc(registration.trim()).update({
+      'name': name.trim().replaceAll(RegExp(r'\s+'), ' '),
+      'unit': 'Fazenda $unitGroup',
+      'regional': 'Regional $unitGroup',
+      'selfRegistered': selfRegistered,
+    }).timeout(const Duration(seconds: 20));
+    await _refreshExtras(force: true);
   }
 
   /// Remove um colaborador adicionado manualmente pelo RH.

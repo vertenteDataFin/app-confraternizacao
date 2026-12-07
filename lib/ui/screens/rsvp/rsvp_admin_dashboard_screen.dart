@@ -27,7 +27,8 @@ class _EmployeeRsvpEntry {
   final String unit;
   final String regional;
   final String unitGroup; // 'Pedra' ou 'Vertente'
-  final bool isManual; // adicionado pelo RH no painel (fora da folha)
+  final bool isManual; // fora da folha: incluído pelo RH ou pela própria pessoa
+  final bool isSelfRegistered; // a própria pessoa se incluiu ("sem cadastro")
   final EventRsvpModel? rsvp;
 
   _EmployeeRsvpEntry({
@@ -38,6 +39,7 @@ class _EmployeeRsvpEntry {
     required this.unit,
     required this.regional,
     this.isManual = false,
+    this.isSelfRegistered = false,
     this.rsvp,
   })  : normalizedName = _normalizeText(name),
         unitGroup = (regional.toLowerCase().contains('pedra') || unit.toLowerCase().contains('pedra'))
@@ -89,6 +91,8 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
       _allRsvps = rsvps;
       _isLoadingRsvps = false;
       _rebuildMergedEntries();
+      // Uma resposta nova pode ser de alguém que acabou de entrar sem cadastro
+      _loadEmployees();
     });
   }
 
@@ -139,6 +143,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
           unit: emp['unit']?.toString() ?? '',
           regional: emp['regional']?.toString() ?? '',
           isManual: emp['manual'] == true,
+          isSelfRegistered: emp['selfRegistered'] == true,
           rsvp: rsvp,
         ),
       );
@@ -311,13 +316,246 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     );
   }
 
+  /// Edição, pelo RH, de quem está fora da folha: nome, festa e a resposta do convite.
+  Future<void> _showEditManualEmployeeDialog(_EmployeeRsvpEntry entry) async {
+    final rsvp = entry.rsvp;
+    final nameController = TextEditingController(text: entry.name);
+    final companionController = TextEditingController(text: rsvp?.companionName ?? '');
+    final phoneController = TextEditingController(text: rsvp?.phone ?? '');
+    final reasonController = TextEditingController(text: rsvp?.notAttendingReason ?? '');
+    String unitGroup = entry.unitGroup;
+    String status = rsvp == null ? 'pendente' : (rsvp.isAttending ? 'vai' : 'nao');
+    bool hasCompanion = rsvp?.hasCompanion ?? false;
+    int children = rsvp?.childrenCount ?? 0;
+    bool verified = !entry.isSelfRegistered;
+    String? errorText;
+    bool saving = false;
+
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          Future<void> save() async {
+            final name = nameController.text.trim();
+            if (name.length < 3) {
+              setDialogState(() => errorText = 'Informe o nome.');
+              return;
+            }
+            if (status == 'vai' && hasCompanion && companionController.text.trim().isEmpty) {
+              setDialogState(() => errorText = 'Informe o nome do acompanhante.');
+              return;
+            }
+            setDialogState(() {
+              saving = true;
+              errorText = null;
+            });
+            try {
+              await _employeeService.updateExtraEmployee(
+                entry.registration,
+                name: name,
+                unitGroup: unitGroup,
+                selfRegistered: !verified,
+              );
+              // "Não respondeu" não apaga uma resposta já registrada; só deixa de alterá-la.
+              if (status != 'pendente') {
+                final attending = status == 'vai';
+                await _rsvpService.submitRsvp(
+                  EventRsvpModel(
+                    id: entry.registration,
+                    registration: entry.registration,
+                    name: name.replaceAll(RegExp(r'\s+'), ' '),
+                    cargo: entry.cargo,
+                    sector: entry.sector,
+                    unit: 'Fazenda $unitGroup',
+                    isAttending: attending,
+                    notAttendingReason: attending ? null : reasonController.text.trim(),
+                    hasCompanion: attending && hasCompanion,
+                    companionName: attending && hasCompanion ? companionController.text.trim() : null,
+                    childrenCount: attending ? children : 0,
+                    dietaryRestrictions: attending ? rsvp?.dietaryRestrictions : null,
+                    phone: phoneController.text.trim(),
+                    confirmedAt: rsvp?.confirmedAt,
+                  ),
+                );
+              } else if (rsvp != null && (rsvp.name != name || rsvp.unit != 'Fazenda $unitGroup')) {
+                await _rsvpService.submitRsvp(rsvp.copyWith(name: name, unit: 'Fazenda $unitGroup'));
+              }
+              if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+            } catch (e) {
+              setDialogState(() {
+                saving = false;
+                errorText = e is TimeoutException
+                    ? 'Não foi possível salvar agora. Verifique a internet e tente de novo.'
+                    : 'Erro ao salvar: $e';
+              });
+            }
+          }
+
+          Widget choice(String value, String label, String current, ValueChanged<String> onPick) {
+            final isSel = current == value;
+            return ChoiceChip(
+              label: Text(label),
+              selected: isSel,
+              onSelected: (_) => setDialogState(() => onPick(value)),
+              selectedColor: AppColors.primary,
+              backgroundColor: AppColors.surfaceVariant,
+              labelStyle: TextStyle(
+                fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+                color: isSel ? Colors.white : AppColors.textPrimary,
+              ),
+            );
+          }
+
+          const labelStyle = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary);
+
+          return AlertDialog(
+            title: const Text('Editar informações'),
+            content: SizedBox(
+              width: 440,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: nameController,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(labelText: 'Nome completo'),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text('Festa', style: labelStyle),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        choice('Pedra', 'Fazenda Pedra', unitGroup, (v) => unitGroup = v),
+                        choice('Vertente', 'Fazenda Vertente', unitGroup, (v) => unitGroup = v),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    const Text('Presença', style: labelStyle),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        if (rsvp == null) choice('pendente', 'Não respondeu', status, (v) => status = v),
+                        choice('vai', 'Vai', status, (v) => status = v),
+                        choice('nao', 'Não vai', status, (v) => status = v),
+                      ],
+                    ),
+                    if (status == 'vai') ...[
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Leva acompanhante', style: TextStyle(fontSize: 14)),
+                        value: hasCompanion,
+                        onChanged: (v) => setDialogState(() => hasCompanion = v),
+                      ),
+                      if (hasCompanion)
+                        TextField(
+                          controller: companionController,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: const InputDecoration(labelText: 'Nome do acompanhante'),
+                        ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          const Expanded(child: Text('Crianças', style: TextStyle(fontSize: 14))),
+                          IconButton(
+                            icon: const Icon(Icons.remove_circle_outline_rounded),
+                            onPressed: children > 0 ? () => setDialogState(() => children--) : null,
+                          ),
+                          SizedBox(
+                            width: 28,
+                            child: Text(
+                              '$children',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.add_circle_outline_rounded),
+                            onPressed: children < 10 ? () => setDialogState(() => children++) : null,
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (status == 'nao') ...[
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: reasonController,
+                        decoration: const InputDecoration(labelText: 'Motivo (opcional)'),
+                      ),
+                    ],
+                    if (status != 'pendente') ...[
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: phoneController,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(labelText: 'Telefone (opcional)'),
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: const Text('Cadastro conferido pelo RH', style: TextStyle(fontSize: 14)),
+                      subtitle: const Text(
+                        'Marcado, a pessoa sai da aba "Sem cadastro".',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      value: verified,
+                      onChanged: (v) => setDialogState(() => verified = v ?? false),
+                    ),
+                    if (errorText != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        errorText!,
+                        style: const TextStyle(fontSize: 13, color: AppColors.rejected, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Cancelar'),
+              ),
+              ElevatedButton(
+                onPressed: saving ? null : save,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                ),
+                child: Text(saving ? 'Salvando...' : 'Salvar'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (saved != true || !mounted) return;
+    await _loadEmployees();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Informações atualizadas.'), backgroundColor: AppColors.approved),
+    );
+  }
+
   Future<void> _confirmRemoveManualEmployee(_EmployeeRsvpEntry entry) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Remover da lista?'),
         content: Text(
-          entry.hasResponded
+          entry.isSelfRegistered
+              ? '${entry.name} entrou sem cadastro. O nome sai da lista${entry.hasResponded ? ' e a resposta registrada é apagada' : ''}.'
+              : entry.hasResponded
               ? '${entry.name} já respondeu. O nome sai da busca, mas a resposta continua registrada no painel.'
               : '${entry.name} deixa de aparecer na busca da tela de confirmação.',
         ),
@@ -337,6 +575,9 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     if (confirmed != true || !mounted) return;
 
     try {
+      if (entry.isSelfRegistered && entry.hasResponded) {
+        await _rsvpService.deleteRsvp(entry.registration).timeout(const Duration(seconds: 20));
+      }
       await _employeeService.removeExtraEmployee(entry.registration);
       await _loadEmployees();
     } catch (e) {
@@ -429,6 +670,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
       if (_selectedStatusFilter == 'Confirmados' && !e.isAttending) return false;
       if (_selectedStatusFilter == 'Não Vão' && !e.isDeclined) return false;
       if (_selectedStatusFilter == 'Não Confirmaram' && !e.isPending) return false;
+      if (_selectedStatusFilter == 'Sem cadastro' && !e.isSelfRegistered) return false;
 
       if (normalizedQuery.isNotEmpty && !e.searchIndex.contains(normalizedQuery)) {
         return false;
@@ -586,6 +828,10 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                               ('Confirmados', 'Vão (${confirmedEntries.length})'),
                               ('Não Vão', 'Não Vão (${declinedEntries.length})'),
                               ('Não Confirmaram', 'Não Confirmaram (${pendingEntries.length})'),
+                              (
+                                'Sem cadastro',
+                                'Sem cadastro (${_allEntries.where((e) => e.isSelfRegistered).length})',
+                              ),
                             ].map((item) {
                               final key = item.$1;
                               final label = item.$2;
@@ -886,7 +1132,10 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                       [
                         'Mat: ${entry.registration}',
                         if (entry.cargo.isNotEmpty) entry.cargo,
-                        if (entry.isManual) 'adicionado pelo RH',
+                        if (entry.isSelfRegistered)
+                          'sem cadastro'
+                        else if (entry.isManual)
+                          'adicionado pelo RH',
                       ].join(' • '),
                       style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
@@ -897,6 +1146,13 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                   ],
                 ),
               ),
+              if (entry.isManual)
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                  color: AppColors.primaryDark,
+                  tooltip: 'Editar informações',
+                  onPressed: () => _showEditManualEmployeeDialog(entry),
+                ),
               if (entry.isManual)
                 IconButton(
                   icon: const Icon(Icons.person_remove_alt_1_outlined, size: 20),

@@ -43,8 +43,66 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
   bool _isSaving = false;
   EventRsvpModel? _existingRsvp;
 
+  // Quem não encontra o nome na lista informa nome e festa ("sem cadastro")
+  final _selfNameController = TextEditingController();
+  bool _showSelfRegister = false;
+  String? _selfUnitGroup; // 'Pedra' ou 'Vertente'
+  String? _selfError;
+  bool _selfSaving = false;
+
+  void _openSelfRegister() {
+    final typed = _searchController.text.trim();
+    setState(() {
+      _showSelfRegister = true;
+      _selfError = null;
+      _suggestions = [];
+      // Aproveita o que a pessoa já digitou, se não for um número de matrícula
+      if (_selfNameController.text.isEmpty && int.tryParse(typed) == null) {
+        _selfNameController.text = typed;
+      }
+    });
+  }
+
+  Future<void> _submitSelfRegister() async {
+    final name = _selfNameController.text.trim();
+    if (name.split(RegExp(r'\s+')).length < 2 || _selfUnitGroup == null) {
+      setState(() => _selfError = 'Informe seu nome completo e escolha a sua festa.');
+      return;
+    }
+
+    setState(() {
+      _selfSaving = true;
+      _selfError = null;
+    });
+
+    try {
+      final emp = await _employeeService.addExtraEmployee(
+        name: name,
+        unitGroup: _selfUnitGroup!,
+        selfRegistered: true,
+      );
+      if (!mounted) return;
+      setState(() {
+        _selfSaving = false;
+        _showSelfRegister = false;
+        _selfNameController.clear();
+        _selfUnitGroup = null;
+      });
+      await _selectEmployee(emp);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _selfSaving = false;
+        _selfError = e is StateError
+            ? 'Esse nome já está na lista. Pesquise pelo seu nome no campo acima.'
+            : 'Não foi possível continuar agora. Verifique a internet e tente de novo.';
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _selfNameController.dispose();
     _searchController.dispose();
     _companionController.dispose();
     _phoneController.dispose();
@@ -856,8 +914,142 @@ class _RsvpConfirmationScreenState extends State<RsvpConfirmationScreen> {
                 ),
               ),
             ],
+
+            const SizedBox(height: 8),
+            if (!_showSelfRegister)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _openSelfRegister,
+                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
+                  label: const Text('Não encontrei meu nome'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primaryDark,
+                    textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              )
+            else
+              _buildSelfRegisterForm(),
           ] else
             _buildSelectedEmployee(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSelfRegisterForm() {
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Não achou seu nome?',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 2),
+          const Text(
+            'Escreva seu nome completo e escolha a sua festa.',
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _selfNameController,
+            textCapitalization: TextCapitalization.words,
+            style: const TextStyle(fontSize: 16),
+            decoration: const InputDecoration(
+              hintText: 'Nome completo',
+              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              prefixIcon: Icon(Icons.person_outline_rounded),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final unit in const ['Pedra', 'Vertente']) ...[
+                if (unit != 'Pedra') const SizedBox(width: 10),
+                Expanded(
+                  child: Material(
+                    color: _selfUnitGroup == unit ? AppColors.primary : AppColors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => setState(() => _selfUnitGroup = unit),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: _selfUnitGroup == unit ? AppColors.primary : AppColors.border,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              'Fazenda $unit',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: _selfUnitGroup == unit ? Colors.white : AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              unit == 'Pedra' ? AppConstants.eventPedraDate : AppConstants.eventVertenteDate,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: _selfUnitGroup == unit
+                                    ? Colors.white.withValues(alpha: 0.9)
+                                    : AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (_selfError != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _selfError!,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.rejected),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              TextButton(
+                onPressed: _selfSaving ? null : () => setState(() => _showSelfRegister = false),
+                child: const Text('Voltar'),
+              ),
+              const Spacer(),
+              ElevatedButton(
+                onPressed: _selfSaving ? null : _submitSelfRegister,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                child: Text(
+                  _selfSaving ? 'Aguarde...' : 'Continuar',
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
