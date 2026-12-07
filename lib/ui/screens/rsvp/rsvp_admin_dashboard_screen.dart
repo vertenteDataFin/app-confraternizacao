@@ -29,6 +29,7 @@ class _EmployeeRsvpEntry {
   final String unitGroup; // 'Pedra' ou 'Vertente'
   final bool isManual; // fora da folha: incluído pelo RH ou pela própria pessoa
   final bool isSelfRegistered; // a própria pessoa se incluiu ("sem cadastro")
+  final bool isOrphan; // só existe a resposta; o nome não está em nenhuma lista
   final EventRsvpModel? rsvp;
 
   _EmployeeRsvpEntry({
@@ -40,6 +41,7 @@ class _EmployeeRsvpEntry {
     required this.regional,
     this.isManual = false,
     this.isSelfRegistered = false,
+    this.isOrphan = false,
     this.rsvp,
   })  : normalizedName = _normalizeText(name),
         unitGroup = (regional.toLowerCase().contains('pedra') || unit.toLowerCase().contains('pedra'))
@@ -68,6 +70,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
   StreamSubscription<List<EventRsvpModel>>? _rsvpSubscription;
 
   List<Map<String, dynamic>> _allEmployees = [];
+  Map<String, String> _hiddenEmployees = {}; // excluídos pelo RH (matrícula -> nome)
   List<EventRsvpModel> _allRsvps = [];
   List<_EmployeeRsvpEntry> _allEntries = [];
 
@@ -98,8 +101,10 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
 
   Future<void> _loadEmployees() async {
     final employees = await _employeeService.getAllActiveEmployees();
+    final hidden = await _employeeService.getHiddenEmployees();
     if (!mounted) return;
     _allEmployees = employees;
+    _hiddenEmployees = hidden;
     _isLoadingEmployees = false;
     _rebuildMergedEntries();
   }
@@ -161,6 +166,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
             sector: rsvp.sector,
             unit: rsvp.unit,
             regional: rsvp.unit,
+            isOrphan: true,
             rsvp: rsvp,
           ),
         );
@@ -547,17 +553,18 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     );
   }
 
-  Future<void> _confirmRemoveManualEmployee(_EmployeeRsvpEntry entry) async {
+  /// Exclui qualquer pessoa da lista: sai da busca e do painel, e a resposta
+  /// (se houver) é apagada. Quem é da folha pode ser restaurado depois.
+  Future<void> _confirmDeleteEntry(_EmployeeRsvpEntry entry) async {
+    final fromPayroll = !entry.isManual && !entry.isOrphan;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Remover da lista?'),
+        title: const Text('Excluir da lista?'),
         content: Text(
-          entry.isSelfRegistered
-              ? '${entry.name} entrou sem cadastro. O nome sai da lista${entry.hasResponded ? ' e a resposta registrada é apagada' : ''}.'
-              : entry.hasResponded
-              ? '${entry.name} já respondeu. O nome sai da busca, mas a resposta continua registrada no painel.'
-              : '${entry.name} deixa de aparecer na busca da tela de confirmação.',
+          '${entry.name} sai da busca da tela de confirmação e deste painel'
+          '${entry.hasResponded ? ', e a resposta já registrada é apagada' : ''}.'
+          '${fromPayroll ? '\n\nO nome pode ser restaurado depois em "Excluídos", mas a resposta apagada não volta.' : ''}',
         ),
         actions: [
           TextButton(
@@ -567,7 +574,7 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.rejected),
-            child: const Text('Remover'),
+            child: const Text('Excluir'),
           ),
         ],
       ),
@@ -575,17 +582,82 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
     if (confirmed != true || !mounted) return;
 
     try {
-      if (entry.isSelfRegistered && entry.hasResponded) {
-        await _rsvpService.deleteRsvp(entry.registration).timeout(const Duration(seconds: 20));
+      // Primeiro tira o nome da lista; só depois apaga a resposta.
+      if (entry.isManual) {
+        await _employeeService.removeExtraEmployee(entry.registration);
+      } else if (fromPayroll) {
+        await _employeeService.hideEmployee(entry.registration, entry.name);
       }
-      await _employeeService.removeExtraEmployee(entry.registration);
+      if (entry.hasResponded) {
+        await _rsvpService.deleteRsvp(entry.rsvp!.id).timeout(const Duration(seconds: 20));
+      }
       await _loadEmployees();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${entry.name} excluído(a) da lista.'), backgroundColor: AppColors.approved),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível remover: $e'), backgroundColor: AppColors.rejected),
+        SnackBar(content: Text('Não foi possível excluir: $e'), backgroundColor: AppColors.rejected),
       );
     }
+  }
+
+  /// Lista os colaboradores da folha excluídos pelo RH, com opção de restaurar.
+  Future<void> _showHiddenEmployeesDialog() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          final items = _hiddenEmployees.entries.toList()
+            ..sort((a, b) => _normalizeText(a.value).compareTo(_normalizeText(b.value)));
+          return AlertDialog(
+            title: const Text('Excluídos da lista'),
+            content: SizedBox(
+              width: 420,
+              child: items.isEmpty
+                  ? const Text('Ninguém excluído.')
+                  : ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final item in items)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(item.value, style: const TextStyle(fontSize: 14)),
+                            subtitle: Text('Mat: ${item.key}', style: const TextStyle(fontSize: 12)),
+                            trailing: TextButton(
+                              onPressed: () async {
+                                try {
+                                  await _employeeService.unhideEmployee(item.key);
+                                  await _loadEmployees();
+                                } catch (e) {
+                                  if (!mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Não foi possível restaurar: $e'),
+                                      backgroundColor: AppColors.rejected,
+                                    ),
+                                  );
+                                }
+                                if (dialogContext.mounted) setDialogState(() {});
+                              },
+                              child: const Text('Restaurar'),
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Fechar'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   void _exportSummaryToClipboard(List<_EmployeeRsvpEntry> entries) {
@@ -857,13 +929,26 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Text(
-                          'Lista de Funcionários — Ordem Alfabética (${filtered.length})',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: AppColors.primaryDark,
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Lista de Funcionários — Ordem Alfabética (${filtered.length})',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: AppColors.primaryDark,
+                                ),
+                              ),
+                            ),
+                            if (_hiddenEmployees.isNotEmpty)
+                              TextButton.icon(
+                                onPressed: _showHiddenEmployeesDialog,
+                                icon: const Icon(Icons.restore_rounded, size: 18),
+                                label: Text('Excluídos (${_hiddenEmployees.length})'),
+                                style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -1153,13 +1238,12 @@ class _RsvpAdminDashboardScreenState extends State<RsvpAdminDashboardScreen> {
                   tooltip: 'Editar informações',
                   onPressed: () => _showEditManualEmployeeDialog(entry),
                 ),
-              if (entry.isManual)
-                IconButton(
-                  icon: const Icon(Icons.person_remove_alt_1_outlined, size: 20),
-                  color: AppColors.textSecondary,
-                  tooltip: 'Remover da lista',
-                  onPressed: () => _confirmRemoveManualEmployee(entry),
-                ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                color: AppColors.textSecondary,
+                tooltip: 'Excluir da lista',
+                onPressed: () => _confirmDeleteEntry(entry),
+              ),
             ],
           ),
           if (rsvp != null) ...[

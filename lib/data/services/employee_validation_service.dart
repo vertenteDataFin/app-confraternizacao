@@ -29,6 +29,13 @@ class EmployeeValidationService {
   Map<String, Map<String, dynamic>> _extras = {};
   DateTime? _extrasLoadedAt;
 
+  /// Colaboradores da folha que o RH excluiu da lista (matrícula -> nome)
+  static const String _hiddenCollection = 'event_hidden_employees';
+  Map<String, String> _hidden = {};
+
+  CollectionReference<Map<String, dynamic>> get _hiddenRef =>
+      FirebaseFirestore.instance.collection(_hiddenCollection);
+
   CollectionReference<Map<String, dynamic>> get _extraRef =>
       FirebaseFirestore.instance.collection(_extraCollection);
 
@@ -47,7 +54,11 @@ class EmployeeValidationService {
         data['manual'] = true;
         loaded[doc.id] = data;
       }
+      final hiddenSnapshot = await _hiddenRef.get().timeout(const Duration(seconds: 8));
       _extras = loaded;
+      _hidden = {
+        for (final doc in hiddenSnapshot.docs) doc.id: (doc.data()['name'] as String?) ?? doc.id,
+      };
       _cachedEmployees = null; // força a remontagem da lista unificada
     } catch (_) {
       // Mantém a lista anterior; tenta de novo depois do intervalo.
@@ -80,7 +91,7 @@ class EmployeeValidationService {
       }
 
       _baseRaw!.forEach((key, value) {
-        if (value is Map<String, dynamic>) add(key, value);
+        if (value is Map<String, dynamic> && !_hidden.containsKey(key)) add(key, value);
       });
       _extras.forEach(add);
 
@@ -159,6 +170,27 @@ class EmployeeValidationService {
       'selfRegistered': selfRegistered,
     }).timeout(const Duration(seconds: 20));
     await _refreshExtras(force: true);
+  }
+
+  /// Exclui da lista um colaborador da folha (deixa de aparecer na busca e no painel).
+  Future<void> hideEmployee(String registration, String name) async {
+    await _hiddenRef.doc(registration.trim()).set({
+      'name': name,
+      'hiddenAt': FieldValue.serverTimestamp(),
+    }).timeout(const Duration(seconds: 20));
+    await _refreshExtras(force: true);
+  }
+
+  /// Devolve à lista um colaborador da folha excluído pelo RH.
+  Future<void> unhideEmployee(String registration) async {
+    await _hiddenRef.doc(registration.trim()).delete().timeout(const Duration(seconds: 20));
+    await _refreshExtras(force: true);
+  }
+
+  /// Colaboradores da folha excluídos pelo RH (matrícula -> nome).
+  Future<Map<String, String>> getHiddenEmployees() async {
+    await _refreshExtras();
+    return Map.of(_hidden);
   }
 
   /// Remove um colaborador adicionado manualmente pelo RH.

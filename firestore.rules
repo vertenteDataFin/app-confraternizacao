@@ -13,6 +13,11 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // Colaboradores da folha que o RH excluiu da lista.
+    match /event_hidden_employees/{registration} {
+      allow read, write: if true;
+    }
+
     // Todo o resto do banco fica bloqueado.
     match /{document=**} {
       allow read, write: if false;
